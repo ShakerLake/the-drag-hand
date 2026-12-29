@@ -14,7 +14,7 @@ static func card(g):
 			"Would you trust him with the far side of the herd?”",
 			"Nell heard your promise. She waits for your answer."],
 			[["“I’ll ride with Kit.”   •   Keep your word","keep_word"],
-			["“Pick another hand.”   •   Break your word","break_word"]])
+			["“Pick another hand.”   •   Break your word","break_word"]],19)
 	elif g.phase == "saddle":
 		match g.s.verdict:
 			"broken":

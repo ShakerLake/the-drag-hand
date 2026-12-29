@@ -1,7 +1,7 @@
 extends RefCounted
 ## The herd on the move. A strung-out column walks a worn trail and halts to water at its end.
 ## Positions only. herd.gd decides who has joined, trail.gd draws.
-const ROUTE = [Vector2(-60,250),Vector2(300,285),Vector2(700,345),Vector2(1140,440),
+const ROUTE = [Vector2(-60,120),Vector2(300,165),Vector2(700,345),Vector2(1140,440),
 	Vector2(1600,640),Vector2(2170,725),Vector2(2650,1000),Vector2(2960,1240),Vector2(3260,1390)]
 const HEAD = 24
 const ROW = 17.0
@@ -31,7 +31,7 @@ func _init(speed: float = 13.0):
 	last = trail().get_closest_offset(Vector2(HALT,1240))
 	for i in HEAD:
 		cattle.append(Vector2(i*ROW,[-34,12,38,-10][i%4]+(i*7)%9-4))
-		coats.append((i*5)%3)
+		coats.append([0,1,2,0,21,2,1,0,22,2,1,0][(i*5)%12])
 	points = cattle.map(place)
 
 func remove(i: int):

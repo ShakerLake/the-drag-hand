@@ -2,6 +2,8 @@ extends Node2D
 const SKY = preload("res://art/dawn.png")
 const MAP = preload("res://art/pasture.png")
 const FOLK = preload("res://art/folk.png")
+const GRASS = preload("res://art/grass.png")
+const OAKS = preload("res://art/oaks.png")
 const WAGON = preload("res://art/wagon.png")
 const LIGHT = preload("res://art/light.png")
 const FONT = preload("res://fonts/Lato_700Bold.ttf")
@@ -15,6 +17,9 @@ const WHITE = Color("fff9df")
 const SHADE = Color(0.11,0.045,0.08,0.45)
 const SCREEN = Rect2(0,0,640,360)
 var clock = 0.0
+# Night multiplies the ground and every sprite. Lamps bring their own color back.
+var gloom = Color.WHITE
+var lamps = []
 var camera = Vector2.ZERO
 var buttons = []
 var focus = 0
@@ -67,12 +72,40 @@ func sprite(p,row,frame=0,dir=Vector2.RIGHT,scale_by=1.0,tint=Color.WHITE):
 	draw_texture_rect_region(FOLK,Rect2(-w/2,-44*scale_by,w,w),Rect2((frame%4+side*4)*48,row*48,48,48),tint)
 	draw_set_transform(Vector2.ZERO)
 
+func shade(pos):
+	if gloom==Color.WHITE:return gloom
+	var glow=0.0
+	for l in lamps:glow=maxf(glow,1.0-pos.distance_to(l[0])/l[1])
+	return gloom.lerp(Color(1.08,0.95,0.78),clampf(glow*1.5,0,1))
+
+# Draw daylight ground back in around each lamp, fading out to the night. One batch per lamp.
+func pools(ground,offset):
+	var full=Vector2(ground.get_size())
+	for l in lamps:
+		var c=l[0]
+		if not SCREEN.grow(l[1]).has_point(screen(c)):continue
+		var at=PackedVector2Array([c-camera.round()])
+		var uv=PackedVector2Array([(c-offset)/full])
+		var col=PackedColorArray([Color(1.08,0.93,0.74,0.92)])
+		var order=PackedInt32Array()
+		for i in 24:
+			var spoke=Vector2.from_angle(TAU*i/24)*l[1]
+			for ring in [[0.42,0.72],[1.0,0.0]]:
+				var q=c+spoke*ring[0]
+				at.append(q-camera.round())
+				uv.append((q-offset)/full)
+				col.append(Color(1.08,0.93,0.74,ring[1]))
+			var a=1+i*2
+			var b=1+((i+1)%24)*2
+			order.append_array([0,a,b,a,a+1,b+1,a,b+1,b])
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(),order,at,col,uv,PackedInt32Array(),PackedFloat32Array(),ground.get_rid())
+
 func pawn(pos,row,stride,dir,dim=false):
 	var p=screen(pos)
-	var w=20 if row<8 else 10
+	var w=20 if row<8 or row in [12,14,15,21,22] else 10
 	box(Rect2(p.x-w+3,p.y-3,w*2-6,6),Color(0.1,0.04,0.07,0.24))
 	box(Rect2(p.x-w,p.y-2,w*2,4),Color(0.1,0.04,0.07,0.27))
-	sprite(p,row,int(stride/9),dir,1,Color("cec1af") if dim else Color.WHITE)
+	sprite(p,row,int(stride/9),dir,1,Color("cec1af") if dim else shade(pos))
 
 func tag(pos,label,col=TAN):
 	var w=FONT.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,11).x+14
@@ -103,7 +136,8 @@ func motes():
 		var p=screen(Vector2(mote.x,mote.y))
 		box(Rect2(p.x,p.y,5,3),Color(1,0.88,0.58,mote.z*1.65))
 func draw_ground():
-	draw_texture(MAP,-camera.round())
+	draw_texture(MAP,-camera.round(),gloom)
+	if gloom!=Color.WHITE:pools(MAP,Vector2.ZERO)
 	motes()
 	for i in 17:
 		var q=screen(Vector2(fmod(i*237+clock*(12+i%3),1215)-22,230+(i*139)%301+sin(clock+i)*6))

@@ -29,3 +29,6 @@ Day two, The Empty Saddles. Signs to read, a parley with four outcomes and no fi
 
 # Unreleased • Dropouts
 Cattle fall out at the back of the walking herd. Your partner warns you unless you sent them away. Tom counts what came back.
+
+# Unreleased • Graphics pass
+Own art for Pike, Julián, Inés and Ada. Seamless grass, trees with depth, a river at the end of the trail and lantern light at night.

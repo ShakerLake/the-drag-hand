@@ -527,17 +527,33 @@ func _draw():
 		show_overlay()
 
 # Sort by ground contact so the rider can pass in front of or behind the herd.
+func night():
+	return phase in ["watch","chase"] or phase=="string" and s.deal=="quiet"
+
+func light_world():
+	lamps.clear()
+	gloom=Color.WHITE
+	if not night():return
+	gloom=Color(0.27,0.33,0.52) if Weather.wet(s,phase) else Color(0.36,0.42,0.68)
+	lamps.append([player,sight()*0.72])
+	if phase in ["watch","chase"]:lamps.append([FIRE,175.0])
+	else:
+		lamps.append([Rustle.PEN+Vector2(-64,34),150.0])
+		for w in rustle.watchers:lamps.append([w.p,95.0])
+
 func draw_world():
+	light_world()
 	if ranging():
 		Land.paint(self)
 		motes()
 	else:draw_ground()
 	if phase in ["camp","watch","chase"]:
-		draw_texture(WAGON,screen(Vector2(386,221)))
+		draw_texture(WAGON,screen(Vector2(386,221)),shade(Vector2(450,300)))
 		for k in 3:
 			var p=screen(Vector2(496+k*74,492))
-			box(Rect2(p.x,p.y,44,17),INK);box(Rect2(p.x+2,p.y+2,40,13),[Color("3c7069"),RUST,Color("ce9749")][k])
-			box(Rect2(p.x+3,p.y+3,9,11),TAN)
+			var lit=shade(Vector2(516+k*74,500))
+			box(Rect2(p.x,p.y,44,17),INK);box(Rect2(p.x+2,p.y+2,40,13),[Color("3c7069"),RUST,Color("ce9749")][k]*lit)
+			box(Rect2(p.x+3,p.y+3,9,11),TAN*lit)
 	if phase in Rustle.RIDES:rustle.ground(self)
 	var actors = rustle.actors(self) if phase in Rustle.RIDES else []
 	if herd.column:
@@ -563,19 +579,35 @@ func draw_world():
 	if phase=="chase":
 		var gray=outlaw+Vector2(45,0)
 		if not caught:
-			actors.append([outlaw,7,age*125,Vector2.LEFT])
+			actors.append([outlaw,15,age*125,Vector2.LEFT])
 			draw_line(screen(outlaw)-Vector2(0,16),screen(gray)-Vector2(0,19),TAN,1)
 		actors.append([gray,12,age*130 if not caught else 0,Vector2.LEFT])
+	if ranging():actors.append_array(Land.standing(self))
 	actors.append([player,4 if mounted() else 8,stride,facing])
 	actors.sort_custom(func(a,b):return a[0].y<b[0].y)
-	for item in actors: pawn(item[0],item[1],item[2],item[3])
+	for item in actors:
+		if item[1]==-1:
+			Land.draw_prop(self,item[2])
+			continue
+		pawn(item[0],item[1],item[2],item[3])
+		if ranging() and Land.water(item[0]):
+			# Standing in it, not on it.
+			var w=screen(item[0])
+			box(Rect2(w.x-19,w.y-7,38,10),Color("3c929699")*gloom)
+			for k in 2:box(Rect2(w.x-21+k*4+sin(clock*3+k)*2,w.y-8+k*9,34-k*4,1),Color("c8f0e2bb")*gloom)
+	# Anyone behind scenery shows through on top, so red stock never vanishes into red rock.
+	if ranging():
+		var tall=actors.filter(func(a):return a[1]==-1)
+		var kept=Land.watched(self)
+		for item in actors:
+			if item[1]>=0 and item[0] in kept and tall.any(func(a):return Land.hides(a[2],item[0])):
+				var tint=shade(item[0])
+				tint.a=0.85
+				sprite(screen(item[0]),item[1],int(item[2]/9),item[3],1,tint)
 	Weather.paint(self)
 	if phase=="tracks":
 		fire(FIRE)
 	elif phase in ["watch","chase"]:
-		box(SCREEN,Color("141e46ad") if Weather.wet(s,phase) else Color("18235092"))
-		var radius=sight()*.65
-		draw_texture_rect(LIGHT,Rect2(screen(player)-Vector2(radius,radius+12),Vector2.ONE*radius*2),false,Color(1,0.8,0.59,0.65))
 		fire(FIRE)
 		for i in (0 if Weather.wet(s,phase) else 42):
 			var pos=screen(Vector2(280+i*23,225+(i*83)%298+sin(clock*2+i)*3))
@@ -700,10 +732,11 @@ func hud():
 		txt(320,y,msg,13,TAN,true)
 	if touch:pad(act,mounted())
 	else:
-		plate(Rect2(12,318,300,31))
+		# The riding hint steps aside once you have the hang of it.
+		if age<24:plate(Rect2(12,318,300,31))
 		var left="WASD / Arrows    Ride       Shift    Gallop" if mounted() else "WASD / Arrows    Walk       Shift    Run"
 		if joystick:left="Left stick    Move       RT    Quicken"
-		txt(162,339,left,12,TAN,true)
+		if age<24:txt(162,339,left,12,TAN,true)
 		if phase=="chase":return
 		plate(Rect2(464,318,164,31))
 		txt(546,339,("A    " if joystick else "E / Space    ")+(act+" "+NAMES[partner-1] if cattle() else act),12,GOLD,true)
@@ -754,7 +787,7 @@ func event_card():
 				"A rider slips past, singing low, with the cook’s gray in tow.",
 				"“Three dollars says you were asleep,” he whispers.",
 				Watch.plan(s).offer],
-				[["Chase him   •   Timed ride west","chase"],[response,"send" if trusted() else "leave"],["Look away   •   Take $3","payoff"]])
+				[["Chase him   •   Timed ride west","chase"],[response,"send" if trusted() else "leave"],["Look away   •   Take $3","payoff"]],16)
 		"morning":
 			var words={"book":"“Your eight are in Ada’s book. Will you stand by that count?”","coin":"Kit answers for you. “Never saw her cattle.” You feel the coin.","cuff":"Rain blurred your tally. Inés asks if anybody else saw them."}
 			var proof="You point out the red steer. Inés recognizes the V on its side." if s.red else "You describe a white ear. Inés will have to check the herd."
@@ -765,7 +798,7 @@ func event_card():
 				words.get(s.tally,"Inés asks whether anyone kept count."),proof,
 				{"sold":"The cook searches for his mare. Your pocket feels heavy.","lost":"The cook walks beside the wagon. His gray is gone.","rescued":s.helper+" led the gray home. The cook has saved you both a plate.","caught":"The cook tips his hat. “I owe you one for bringing her back.”"}.get(s.mare,""),
 				Watch.plan(s).breakfast],
-				[["Answer Ada about Kit","reckoning"] if s.promise=="pledged" else ["Hear Tom’s verdict","result"]])
+				[["Answer Ada about Kit","reckoning"] if s.promise=="pledged" else ["Hear Tom’s verdict","result"]],18)
 		"result":
 			var stat="Worked %d / 3    •    %s    •    %ds    •    Purse $%d" % [s.saved,"Dropouts %d / %d"%[s.brought,s.dropped] if s.dropped>0 else "%d bolts"%s.scares,s.seconds,s.coin]
 			var reason="“Take the flank tomorrow. Keep an eye out for that white ear.”" if s.passed else ("“Work two head yourself and I’ll move you up.”" if s.saved<2 else "“Your mare was spent. Ease off the gallop and try again.”")
