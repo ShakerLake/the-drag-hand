@@ -4,19 +4,21 @@ const FieldMap=preload("res://src/field_map.gd")
 const Loyalty=preload("res://src/loyalty.gd")
 const Rustle=preload("res://src/rustle.gd")
 var rustle=Rustle.new()
+const Stampede=preload("res://src/stampede.gd")
+var storm=Stampede.new()
 # Sprite strides per pixel walked. High enough that the herd visibly steps along.
 const GAIT=2.4
 var chart=FieldMap.new()
 var friend=0
 var range_layout=0
 func ranging():
-	return phase in ["drive","roundup"] or phase in Rustle.RIDES
+	return phase in ["drive","roundup","stampede"] or phase in Rustle.RIDES
 
 const Weather = preload("res://src/sky.gd")
 const Watch = preload("res://src/watch_rules.gd")
 const Herd = preload("res://src/herd.gd")
 const Record = preload("res://src/record.gd")
-const SOUNDS = {"gate":preload("res://sound/gate.wav"),"hoof":preload("res://sound/hoof.wav"),"call":preload("res://sound/call.wav"),"low":preload("res://sound/low.wav")}
+const SOUNDS = {"gate":preload("res://sound/gate.wav"),"hoof":preload("res://sound/hoof.wav"),"call":preload("res://sound/call.wav"),"low":preload("res://sound/low.wav"),"thunder":preload("res://sound/thunder.wav")}
 const NAMES = ["Kit","Nell","Tom"]
 var evening=preload('res://src/evening.gd').new()
 var visiting=false
@@ -95,11 +97,11 @@ func say(text,duration=3.0):
 	timer=duration
 	banner=text
 func world():
-	return phase in ["drive","camp","watch","tracks","roundup","chase"] or phase in Rustle.RIDES
+	return phase in ["drive","camp","watch","tracks","roundup","chase","stampede"] or phase in Rustle.RIDES
 func cattle():
 	return phase in ["drive","watch","roundup"]
 func mounted():
-	return cattle() or phase=="chase" or phase in Rustle.RIDES
+	return cattle() or phase in ["chase","stampede"] or phase in Rustle.RIDES
 
 func reset_input():
 	move_id=-9
@@ -155,6 +157,9 @@ func enter(next,write=true):
 	elif next in Rustle.RIDES:
 		chart=FieldMap.new()
 		rustle.begin(self,next)
+	elif next=="stampede":
+		chart=FieldMap.new()
+		storm.begin(self)
 	elif next=="camp":
 		player=Vector2(480,385)
 		facing=Vector2.UP
@@ -184,7 +189,8 @@ func fresh():
 	run=Record.new()
 	s=run.data
 	s.layout=maxi(1,randi())
-	s.weather=["early","late"].pick_random()
+	# Everyone meets the storm on a first run. After that the sky decides.
+	s.weather=["early","late"].pick_random() if has_save else "late"
 	enter("drive")
 func cam_goal():
 	if phase=="camp":
@@ -285,6 +291,7 @@ func choose(key):
 	if not music.playing:music.play()
 	fx.pitch_scale=1.0
 	if Loyalty.action(self,key):return
+	if storm.action(self,key):return
 	if rustle.action(self,key):return
 	if evening.action(self,key):return
 	match key:
@@ -293,6 +300,7 @@ func choose(key):
 			popup("brief")
 		"continue":
 			retrying=false
+			storm.bonus=false
 			enter(s.phase,false)
 		"new":popup("confirm")
 		"cancel","resume":popup("")
@@ -306,7 +314,7 @@ func choose(key):
 			s=run.data
 			enter("title",false)
 			has_save=run.resume()
-		"restart":enter(phase,phase in Record.STEPS and not retrying)
+		"restart":enter(phase,phase in Record.STEPS and not retrying and not (phase=="stampede" and storm.bonus))
 		"book","cuff","coin":
 			s.tally=key
 			s.coin=1 if key=="coin" else 0
@@ -355,6 +363,7 @@ func interact():
 			say(NAMES[partner-1]+((" leaves the tail for all %d. Nobody’s watching the back."%herd.bunch().size() if herd.bunch().size()>1 else " leaves the tail to fetch it. Nobody’s watching the back.") if herd.column and herd.column.walking() else " is bringing up the rear."),2.8)
 		elif herd.helped>=0:say("Your partner is already riding.",1.6)
 		else:say("Find a stray first. Tap the map to see landmarks.",3)
+	elif phase=="stampede":storm.interact(self)
 	elif phase in Rustle.RIDES:rustle.interact(self)
 	elif phase=="camp":
 		var idx=closest()
@@ -432,6 +441,10 @@ func _physics_process(dt):
 				s.mare="caught" if caught else "lost"
 				enter("morning")
 		return
+	if phase=="stampede":
+		chart.update(self)
+		storm.tick(self,dt,actual)
+		return
 	if phase in Rustle.RIDES:
 		chart.update(self)
 		rustle.tick(self,dt,actual)
@@ -442,6 +455,7 @@ func _physics_process(dt):
 	var fallen=herd.dropped()
 	var raised=herd.brought_up()
 	var shaken=herd.shaken
+	var cuts=herd.cuts
 	var walking=herd.column!=null and herd.column.walking()
 	herd.partner=partner
 	herd.tick(dt,player,actual)
@@ -463,7 +477,10 @@ func _physics_process(dt):
 	if phase=="drive" and not retrying and not s.red and player.distance_to(herd.lot[2].p)<78 and actual<98 and not herd.lot[2].home:
 		s.red=true
 		say("White ear. A V on the hide. That’s the Vela mark.",3.4)
-	if herd.shaken>shaken:
+	if herd.cuts>cuts:
+		cue("gate")
+		say("Cut it off! Juniper finds a second wind.",2.4)
+	elif herd.shaken>shaken:
 		cue("low")
 		say("You shook one loose! Go and bring it back.",3.5)
 	elif herd.scares>alarms:
@@ -493,7 +510,10 @@ func _physics_process(dt):
 				else:enter("tally")
 			elif phase=="watch":
 				s.watch_calls=herd.assist_used
-				enter("incident")
+				if Weather.wet(s,"watch") and s.stampede=="":
+					storm.bonus=false
+					enter("stampede")
+				else:enter("incident")
 			else:
 				round_time=roundi(herd.elapsed)
 				enter("score",false)
@@ -536,7 +556,7 @@ func _draw():
 
 # Sort by ground contact so the rider can pass in front of or behind the herd.
 func night():
-	return phase in ["watch","chase"] or phase=="string" and s.deal=="quiet"
+	return phase in ["watch","chase","stampede"] or phase=="string" and s.deal=="quiet"
 
 func light_world():
 	lamps.clear()
@@ -545,6 +565,10 @@ func light_world():
 	gloom=Color(0.27,0.33,0.52) if Weather.wet(s,phase) else Color(0.36,0.42,0.68)
 	lamps.append([player,sight()*0.72])
 	if phase in ["watch","chase"]:lamps.append([FIRE,175.0])
+	elif phase=="stampede":
+		# A strike shows the whole herd for a moment. It fades softly and never strobes.
+		gloom=gloom.lerp(Color(0.86,0.9,1.0),storm.flash*0.75)
+		lamps.append([storm.lead,105.0])
 	else:
 		lamps.append([Rustle.PEN+Vector2(-64,34),150.0])
 		for w in rustle.watchers:lamps.append([w.p,95.0])
@@ -563,7 +587,7 @@ func draw_world():
 			box(Rect2(p.x,p.y,44,17),INK);box(Rect2(p.x+2,p.y+2,40,13),[Color("3c7069"),RUST,Color("ce9749")][k]*lit)
 			box(Rect2(p.x+3,p.y+3,9,11),TAN*lit)
 	if phase in Rustle.RIDES:rustle.ground(self)
-	var actors = rustle.actors(self) if phase in Rustle.RIDES else []
+	var actors = rustle.actors(self) if phase in Rustle.RIDES else storm.actors(self) if phase=="stampede" else []
 	if herd.column:
 		var line=herd.column
 		for i in line.cattle.size():
@@ -572,7 +596,7 @@ func draw_world():
 		# Tom rides point and Kit rides flank, unless either is your partner today.
 		if partner!=3:actors.append([line.place(line.POINT),7,line.front*GAIT,line.heading(0)])
 		if partner!=1:actors.append([line.place(line.FLANK),5,line.front*GAIT,line.heading(190)])
-	else:
+	elif phase!="stampede":
 		var beds=herd.herd_spots()
 		for i in beds.size():
 			var b=herd.beds[i] if i<herd.beds.size() else Herd.Nerves.calm()
@@ -625,6 +649,7 @@ func draw_world():
 			box(Rect2(pos,Vector2(2,1)),Color(1,0.9,0.4,0.6+0.4*sin(clock*3+i)))
 	if ranging():chart.tracks(self)
 	if phase in Rustle.RIDES:rustle.over(self)
+	if phase=="stampede":storm.over(self)
 	if tap_to!=null:draw_arc(screen(tap_to),7,0,TAU,16,TAN,2)
 	var bob=sin(clock*4)*2
 	var me=screen(player)
@@ -673,7 +698,7 @@ func draw_world():
 		point_to(target,GOLD)
 
 func hud():
-	var act="" if phase=="chase" else "Call" if cattle() else ("Read" if phase=="tracks" else rustle.label(self) if phase in Rustle.RIDES else "Talk")
+	var act="" if phase=="chase" else "Call" if cattle() or phase=="stampede" else ("Read" if phase=="tracks" else rustle.label(self) if phase in Rustle.RIDES else "Talk")
 	var top="THE EIGHTH STRAY"
 	if phase=="drive":
 		var count=0
@@ -696,8 +721,8 @@ func hud():
 	elif retrying:top="FLANK TRIAL"
 	if ranging():
 		goal="Found %d   /   Back with herd"%chart.found
-	if phase in Rustle.RIDES:
-		var words=rustle.heading(self)
+	if phase in Rustle.RIDES or phase=="stampede":
+		var words=storm.heading(self) if phase=="stampede" else rustle.heading(self)
 		top=words[0]
 		goal=words[1]
 	plate(Rect2(10,9,271,48))
@@ -705,6 +730,7 @@ func hud():
 	txt(23,45,goal,13,WHITE)
 	if cattle() or phase=="tracks":
 		txt(253,39,str(herd.in_pen())+"/"+str(herd.total()) if cattle() else str(trail)+"/3",15,GOLD,true)
+	if phase=="stampede":txt(250,43,"%d%%"%int(storm.progress()*100),15,Color("8fe6a1") if storm.pressing>0 else GOLD,true)
 	if mounted():
 		plate(Rect2(443,10,133,41))
 		txt(454,27,("WINDED" if herd.winded else "MARE"),11,TAN)
@@ -733,7 +759,7 @@ func hud():
 	elif phase=="drive" and age<14:msg="Flank trial   •   Work 2 strays and keep stamina above zero."
 	elif phase=="drive" and herd.tired:msg="Mare winded. Finish the drive to unlock a retry."
 	
-	elif ranging() and herd.nearest(player)==-1 and chart.found<herd.total():
+	elif ranging() and phase!="stampede" and herd.nearest(player)==-1 and chart.found<herd.total():
 		msg="Tap map for landmarks   •   Pale ground shows your route"
 	elif phase=="tracks":msg="Walk the last few yards. Read the trail beside the rabbit." if trail==2 else "Follow the prints northwest. Read them up close."
 	elif phase=="watch" and age<10:msg="Rain makes cattle jumpy. Ride slowly and watch for movement." if Weather.wet(s,phase) else "Ride slowly. Give the strays room to settle."
@@ -751,7 +777,7 @@ func hud():
 		if age<24:txt(162,339,left,12,TAN,true)
 		if phase=="chase":return
 		plate(Rect2(464,318,164,31))
-		txt(546,339,("A    " if joystick else "E / Space    ")+(act+" "+NAMES[partner-1] if cattle() else act),12,GOLD,true)
+		txt(546,339,("A    " if joystick else "E / Space    ")+(act+" "+NAMES[partner-1] if act=="Call" else act),12,GOLD,true)
 
 func card(title,who,lines,options,row=-1):
 	var h=97+lines.size()*18+options.size()*39
@@ -775,6 +801,7 @@ func card(title,who,lines,options,row=-1):
 func event_card():
 	match phase:
 		"reckoning","saddle":Loyalty.card(self)
+		"calm":storm.card(self)
 		"empty","parley","supper","second":rustle.card(self)
 		"tally":
 			card("A blank line","KIT BELL    /    THE HERD",[
@@ -796,7 +823,7 @@ func event_card():
 		"incident":
 			var response="Send "+s.helper+"   •   A friend will bring her home" if trusted() else "Stay with the herd   •   Lose the gray"
 			card("Hooves in the dark","LAST WATCH    /    A STRANGER AT THE CREEK",[
-				"A rider slips past, singing low, with the cook’s gray in tow.",
+				{"turned":"The herd is still winding down. A singing rider takes the cook’s gray.","ran":"Half the crew is chasing cattle. A singing rider takes the cook’s gray."}.get(s.stampede,"A rider slips past, singing low, with the cook’s gray in tow."),
 				"“Three dollars says you were asleep,” he whispers.",
 				Watch.plan(s).offer],
 				[["Chase him   •   Timed ride west","chase"],[response,"send" if trusted() else "leave"],["Look away   •   Take $3","payoff"]],16)
@@ -814,11 +841,12 @@ func event_card():
 		"result":
 			var stat="Worked %d / 3    •    %s    •    %ds    •    Purse $%d" % [s.saved,"Dropouts %d / %d"%[s.brought,s.dropped] if s.dropped>0 else "%d bolts"%s.scares,s.seconds,s.coin]
 			var reason="“Take the flank tomorrow. Keep an eye out for that white ear.”" if s.passed else ("“Work two head yourself and I’ll move you up.”" if s.saved<2 else "“Your mare was spent. Ease off the gallop and try again.”")
+			if s.stampede=="turned":reason="“You turned a stampede. "+("Take the flank tomorrow.”" if s.passed else "Now work two head and flank’s yours.”")
 			var note="Nell will vouch for you." if s.nell>0 else ("Nell wants your job." if s.nell<0 else "Nell is keeping her distance.")
 			card("Promoted to Flank" if s.passed else "Still riding drag","TOM PRICE    /    END OF THE FIRST MILE",[reason,stat,note+"  "+("Kit adds a cabin to the sketch." if s.kit>0 else "Kit folds up his drawing.")],
 				[["Day two   •   The empty saddles" if s.deal=="" or not Rustle.spoken(s) else "Day two record","day_two" if s.deal=="" or not Rustle.spoken(s) else "day_record"],["Open roundup   •   12 head","roundup"],["Ride the trial again" if not s.passed else "Practice the flank trial","retry"],["Bonus ride and crew memories","extras"],["Back to title","title"]],11)
 		"score":
-			card("The herd settles","OPEN ROUNDUP",[("All twelve accounted for in %d seconds." % round_time if herd.shaken==0 else "All twelve in, and %d you shook loose. %d seconds." % [herd.shaken,round_time]),"Calls for help   %d      •      Bolts   %d" % [herd.assist_used,herd.scares],"Fell out of line   %d      •      Brought back up   %d" % [herd.dropped(),herd.brought_up()]],[["Ride again","roundup"],["Back to camp record","result"]])
+			card("The herd settles","OPEN ROUNDUP",[("All twelve accounted for in %d seconds." % round_time if herd.shaken==0 else "All twelve in, and %d you shook loose. %d seconds." % [herd.shaken,round_time]),"Calls for help   %d      •      Bolts   %d      •      Cut off   %d" % [herd.assist_used,herd.scares,herd.cuts],"Fell out of line   %d      •      Brought back up   %d" % [herd.dropped(),herd.brought_up()]],[["Ride again","roundup"],["Back to camp record","result"]])
 func show_overlay():
 	if overlay=="chart":
 		chart.draw(self,true)
@@ -838,7 +866,7 @@ func show_overlay():
 			"The herd keeps walking. Catch it up and strays will fall in.",
 			"Tired cattle fall out of the line. Watch the back or miss them.",
 			"Gold points to spotted stock. Green points toward home.",
-			"Approach at a walk. A gallop at close range can cause a bolt.",
+			"Gallop close and one may bolt. Race to its shoulder to turn it.",
 			"Work two of three yourself and never empty the mare’s bar.",
 			"Tap map or use Tab / Y. Call only works on spotted cattle.",
 			"At camp, tap labels or walk up and use Visit. J opens the journal.",

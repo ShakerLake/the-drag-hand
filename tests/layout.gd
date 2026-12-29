@@ -111,6 +111,19 @@ func run():
 	await look(g,"shaken loose")
 	g.enter("score",false)
 	await look(g,"score after a hard ride")
+	g.choose("practice_storm")
+	await look(g,"stampede")
+	for won in [true,false]:
+		g.storm.held=won
+		g.enter("calm",false)
+		await look(g,"calm")
+	for how in ["","turned","ran"]:
+		for passed in [true,false]:
+			g.s.stampede=how
+			g.s.passed=passed
+			for phase in ["incident","result"]:
+				g.enter(phase,false)
+				await look(g,phase+" "+how)
 	for id in g.Rustle.SIGNS:
 		g.enter("signs",false)
 		g.say(g.Rustle.SIGNS[id].text)

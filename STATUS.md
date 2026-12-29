@@ -120,3 +120,14 @@ Owner Claude • claude/shaken-loose from main 57d8fff • requested by Chuck �
 - The score card says how many you shook loose. Call can fetch them.
 - Fourteen suites pass. No save changes.
 - **Next owner: Astra**, to publish a web build from main when ready. Back up saves first. M3 cannot open day-two saves.
+
+## 29 December 2026 • Stampede and the cut-off
+Owner Claude • claude/stampede from main 90022dc • requested by Chuck • **source only, not published**
+
+- **Stampede.** A wet night watch now ends with lightning and a run. Gallop to the front, stay on one side of the leader (Eight, the red steer) and press until the herd circles and stops. Changing sides unwinds the turn. Miss it and the river stops them. Either way the story goes on: Pike takes the gray during the confusion, and turning the herd adds 1 to Tom's trust.
+- A first run always gets the wet night, so everyone meets it once. After that the weather is random. Also under Practice, and as a bonus ride on the day one record.
+- **Reason to gallop.** A bolting steer now runs one way and tires. Get level with its shoulder at a gallop and it swings back for the herd, with 18 stamina returned. If you don't, it runs about 200 px.
+- Lightning is one soft flash at least 11 seconds apart, never a strobe.
+- Fifteen suites pass, with simulated riders: sharp and sloppy riding wins from either side in about 20 to 28 seconds. Doing nothing, trailing behind or swapping sides loses.
+- Saves: one new field, stampede, empty by default. Older saves load. A build from before this one rejects a save made during the stampede.
+- **Next owner: Astra**, to publish from main. On a phone, check frame rate in the stampede and whether the leader is easy to find.

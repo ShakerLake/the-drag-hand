@@ -33,3 +33,6 @@ nerves.gd moves an animal off its place and back again. column.gd keeps one reco
 
 ## Shaken loose
 herd.pound() measures galloping inside the column. shake_loose() moves an animal from the column into lot with loose set. Unlike a dropout it is seen at once and counts in total() and in_pen(), so the ride waits for it. Tune SHAKE and SHAKE_LIMIT in herd.gd.
+
+## Stampede
+stampede.gd owns the run: a leader with a heading, a path the others follow, press() for how riders bend him and one commit in leave(). bonus rides end on the unsaved phase calm. Trail hooks are small. herd.gd owns the cut-off: BOLT, CUT_BONUS and cuts. The same rules can drive a breakaway at the river in chapter 3.

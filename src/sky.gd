@@ -10,13 +10,14 @@ const SHADOW = [Vector2(-109,0),Vector2(-86,0),Vector2(-86,-16),Vector2(-49,-16)
 	Vector2(73,-7),Vector2(105,-7),Vector2(105,7),Vector2(79,7),
 	Vector2(79,17),Vector2(23,17),Vector2(23,26),Vector2(-54,26),
 	Vector2(-54,14),Vector2(-79,14),Vector2(-79,10),Vector2(-109,10)]
-const NIGHT = ["watch", "chase"]
+const NIGHT = ["watch", "chase", "stampede"]
 const EVENING = ["camp", "tracks"]
 
 static func turn(s):
 	return clampi(s.get("done", []).size(), 0, 4)
 
 static func wet(s, phase):
+	if phase == "stampede": return true
 	var late = s.get("weather", "early") == "late"
 	if phase in NIGHT: return late
 	if phase not in EVENING: return false

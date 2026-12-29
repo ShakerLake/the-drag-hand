@@ -31,3 +31,9 @@ Owner Claude • claude/smooth-sightings • nerves.gd, herd.gd, column.gd, trai
 
 # Shaken loose • verified in source
 Owner Claude • claude/shaken-loose • herd.gd, trail.gd hooks, tests. Acceptance: tests/herd_guard and layout, then a phone ride.
+
+# Stampede and cut-off • verified in source
+Owner Claude • claude/stampede • stampede.gd, herd.gd, sky.gd, record.gd, trail.gd hooks, thunder.wav, tests. Acceptance: tests/stampede, herd_guard and day, then a phone ride.
+
+# Next ideas, not started
+Cattle with habits (Eight, one that only bolts left) • wages and tack so the dollar choices matter • different landmarks and goals on repeat rides • a whistle to nudge cattle from afar • lowing and hooves that swell near the herd.

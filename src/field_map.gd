@@ -68,7 +68,7 @@ func draw(g,full):
 		if g.herd.column:
 			var worn=Stock.Column.trail()
 			for i in range(int(g.herd.column.front),int(g.herd.column.last),60):g.draw_circle((base+worn.sample_baked(i)*scale).round(),1,Color("e8c98a"))
-		var tail=base+(g.herd.column.place(Vector2(Stock.Column.LENGTH*.5,0)) if g.herd.column else Vector2(960,364))*scale
+		var tail=base+(g.herd.column.place(Vector2(Stock.Column.LENGTH*.5,0)) if g.herd.column else g.herd.herd_spots()[0] if g.phase=="stampede" else Vector2(960,364))*scale
 		g.txt(tail.x,tail.y-14,"Herd",12,Color("adf3bc"),true)
 		g.txt(320,291,"Gold star   You     /     Light ground   Explored     /     White   Found stock",12,g.TAN,true)
 		g.button(Rect2(130,300,380,36),"Back to the saddle","resume",1)

@@ -2,15 +2,15 @@ extends RefCounted
 const Ledger = preload("res://src/ledger.gd")
 ## Slot for a single local campaign. Checkpoint only at explicit story boundaries.
 const PATH = "user://bell_1.json"
-const STEPS = ["drive","tally","credit","camp","tracks","rabbit","watch","incident","chase","morning","reckoning","saddle","result","empty","signs","parley","string","supper","second"]
+const STEPS = ["drive","tally","credit","camp","tracks","rabbit","watch","stampede","incident","chase","morning","reckoning","saddle","result","empty","signs","parley","string","supper","second"]
 const DEFAULTS = {"version":1,"phase":"drive","tally":"","nell":0,"kit":0,"tom":0,"coin":0,"spent":"","hunt":"","passed":false,"scares":0,"saved":0,"seconds":0,"helper":"","red":false,"watch_calls":0,"mare":"","done":[],"logbook":[],"bond":0,"rations":0,"best":0,"meal":"","weather":"late","layout":1,"promise":"","verdict":"","cinch":"",
-	"deeds":[],"signs":[],"deal":"","string":0,"owed":"","vela":0,"suspicion":0,"dawn":{},"dropped":0,"brought":0}
+	"deeds":[],"signs":[],"deal":"","string":0,"owed":"","vela":0,"suspicion":0,"dawn":{},"dropped":0,"brought":0,"stampede":""}
 const SIGNS = ["camp","wire","strap"]
 const ACTIVITIES = ["Kit","Nell","Tom","hunt","fish","cook","mare","roster","song","cards","lamp"]
 const OPTIONS = {
 	"promise":["","pledged","declined"], "verdict":["","kept","broken","repaired"],
 	"cinch":["","checked","loose","fixed"],
-	"deal":["","terms","report","quiet","pike"],"owed":["","kept","broken"],
+	"deal":["","terms","report","quiet","pike"],"owed":["","kept","broken"],"stampede":["","turned","ran"],
 	"weather":["early","late"],"meal":["","biscuits","stew"], "phase": STEPS, "tally":["","book","coin","cuff"], "helper":["","Kit","Nell","Tom"],
 	"hunt":["","share","sell","spare"], "mare":["","lost","rescued","sold","caught"]
 }

@@ -59,6 +59,7 @@ static func watched(g):
 	var out=[g.player]
 	for a in g.herd.lot:
 		if a.seen and not a.home:out.append(a.p)
+	if g.phase=="stampede":out.append(g.storm.lead)
 	if g.phase=="string":
 		for h in g.rustle.horses:out.append(h.p)
 	return out

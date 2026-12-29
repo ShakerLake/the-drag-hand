@@ -38,3 +38,6 @@ Cattle ride into view from the screen edge. The herd walks faster and reacts to 
 
 # Unreleased • Shaken loose
 In the roundup, a hard gallop through the herd knocks an animal out of line. Bring it back to finish.
+
+# Unreleased • Stampede
+Lightning on a wet watch sets the herd running. Turn the leader until they mill. Gallop to a bolting steer's shoulder to cut it off and win back stamina.
