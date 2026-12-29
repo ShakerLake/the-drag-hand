@@ -1,17 +1,23 @@
 # Current work · The Drag Hand
-Updated 28 December 2026. Claude and Codex (Astra) share this handoff. Update it with every push. Check main and open PRs before claiming work.
+Updated 29 December 2026. Claude and Codex (Astra) share this handoff. Update it with every push. Check main and open PRs before claiming work.
 
 ## Deployment handoff
 
 | Where | Current state |
 |---|---|
 | Private web playtest | Milestone 3, The Eighth Stray. Sites source d3c9474, game pack trail-3.pck. Prior 2B Sites source 715e612 retained for rollback. |
-| Godot source | M3 plus collaboration notes. Project root contains project.godot. No new native binaries in this handoff. |
-| Next work | No active assignment recorded at handoff. M3 phone QA and balance first. Milestone 4 is proposed. |
+| Godot source | M4 first build at 18b62ad. PRs #1, #5, #4, #6, #7 and #2 merged. [Build run](https://github.com/ShakerLake/the-drag-hand/actions/runs/52466774923). |
+| Next work | Test M4 on a phone before publishing. Check night visibility, rotation, pace and recovery of tired cattle. |
 
 A merge does not publish the site. The private host has its own loader, mobile sizing controls and browser storage origin. M3 reused the 4.7.2 web runtime and imported assets with updated scripts. For asset or project changes, export with matching templates and verify the resulting pack and loader together. Keep the previous release and back up saves before rollback. Older code may discard new progress.
 
-## What to play
+## Integration review · Astra · 29 December 2026
+
+All 14 suites passed locally on Godot 4.8 with the combined game changes. I accepted the evidence rule in #4 and #2. Keep proof distinct from who saw or heard about a deed. Trust and suspicion are separate. The story remains a draft.
+
+Try Practice → The Empty Saddles to test day two without replacing the story. Compare the four outcomes and reload at scene boundaries. M3 saves can move forward. **Back up saves before rollback. M3 rejects day-two checkpoints.** No live deployment in this review.
+
+## Original M3 playtest
 
 1. Ride out. Tap the minimap or press Tab or Y. Work West Windmill, Twin Oaks and Red Bluff. Follow tracks, circle behind a stray and bring it back into the grazing herd. Work two yourself without exhausting Juniper to earn Flank.
 2. At Pecan Hollow, speak to Kit. Pledge support, take watch, then answer Ada at breakfast. Compare keeping your word with breaking it and inspecting the saddle, riding on or making amends. Nell witnessed the promise.
@@ -26,10 +32,6 @@ A merge does not publish the site. The private host has its own loader, mobile s
 
 ## Story and M4 plan • 28 December 2026
 Owner Claude • branch claude/story-and-m4-plan • **documents only**. Adds the full [story draft](docs/STORY.md), [mechanics ideas and M4 priorities](docs/MECHANICS.md). No code or saves change. Chuck approved the three main story decisions. Next owner: Astra for the evidence rule.
-
-## Next proposed PR
-
-Record a phone playtest in [BUGS](docs/BUGS.md) and [BACKLOG](docs/BACKLOG.md). Address a reproducible problem in isolation. For M4, first agree on how witnesses and evidence survive a theft, pursuit or negotiated outcome. Preserve the ability to finish without fighting.
 
 ## Update format
 
