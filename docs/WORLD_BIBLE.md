@@ -13,3 +13,6 @@ Medina → Fort Griffin → Doan’s Crossing → Canadian River → Camp Supply
 | Ruth and Eli | Return horses and protect the string | Custody and promises |
 
 Give Lieutenant Orr specific orders and motives. Write disputes around individual claims and obligations. Never infer hostility from identity. Verify period geography and Southern Cheyenne history before locking later scenes. Record who witnessed each act and how news travels.
+
+## Story draft 0.3
+[STORY.md](STORY.md) tells the whole game from the first stray to the last gate. Items marked ★ there are proposals until Chuck approves them. Until then this page and draft 0.2 remain the canon.
