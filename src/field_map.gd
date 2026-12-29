@@ -33,12 +33,14 @@ static func hoofprints(g,trail):
 	var near=false
 	for mark in trail:
 		var d=g.player.distance_to(mark.p)
-		if d>230:continue
+		if d>340:continue
 		if d<120:near=true
+		# Prints sharpen as you ride up instead of appearing at once.
+		var ink=clampf((340-d)/150,0,1)
 		g.draw_set_transform(g.screen(mark.p),mark.a)
 		for side in [-1,1]:
-			g.box(Rect2(-3,side*3,6,3),Color("693b28"))
-			g.box(Rect2(-2,side*3,3,2),Color("39201d"))
+			g.box(Rect2(-3,side*3,6,3),Color(Color("693b28"),ink))
+			g.box(Rect2(-2,side*3,3,2),Color(Color("39201d"),ink))
 	g.draw_set_transform(Vector2.ZERO)
 	return near
 

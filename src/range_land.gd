@@ -40,7 +40,9 @@ static func draw_prop(g,prop):
 	var at=(g.screen(prop.p)-prop.o).round()
 	var size=prop.r.size
 	var tint=g.shade(prop.p)
-	if covers(g,prop):tint.a=0.45
+	# Ease the fade so scenery never blinks.
+	prop.fade=move_toward(prop.get("fade",1.0),0.45 if covers(g,prop) else 1.0,0.06)
+	tint.a=prop.fade
 	g.draw_texture_rect_region(prop.t,Rect2(at,size),prop.r,tint)
 	if prop.has("mill"):
 		var hub=g.screen(prop.p)+Vector2(0,-80)
@@ -200,7 +202,7 @@ func shore():
 	for j in 90:
 		var y=roll(940)+960
 		var u=int(river(y))-9+roll(6)
-		if absf(y-1330)<70:continue
+		if absf(y-1790)<70:continue
 		if j%3==0:rock(u,y,5+absi(roll(5)))
 		else:
 			for z in 4:block(u+z*3-5,y-8-(z*5)%5,2,10+(z*5)%5,Color("4d6b35") if z%2 else Color("86a244"))

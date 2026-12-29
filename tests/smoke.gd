@@ -22,7 +22,7 @@ func finish_with_hand():
 				step(1)
 			check(a.seen,"found stray")
 			g.stick_pos=Vector2.ZERO
-			for i in 3900:
+			for i in 5400:
 				if a.home:break
 				if g.herd.helped<0:g.interact()
 				step(1)

@@ -57,7 +57,7 @@ static func lay_path(s):
 
 func begin(g, next):
 	g.herd = Herd.new()
-	g.herd.column = Herd.Column.new(6.0)
+	g.herd.column = Herd.Column.new(10.0)
 	g.partner = 3 if next == "string" and g.s.deal == "report" else 2
 	path = []
 	horses = []
@@ -119,7 +119,7 @@ func balk(h):
 	h.rest = 1.1
 
 func tick(g, dt, speed):
-	g.herd.column.tick(dt)
+	g.herd.column.tick(dt,[Herd.Nerves.rider(g.player,speed)])
 	if g.phase != "string": return
 	var ahead = g.player
 	var last = -1
@@ -357,7 +357,7 @@ func tail(g):
 	return p
 
 func visible(g, at):
-	return Rect2(-60,-60,760,480).has_point(g.screen(at))
+	return Rect2(-150,-110,940,600).has_point(g.screen(at))
 
 # Props sit on the ground under the riders.
 func ground(g):

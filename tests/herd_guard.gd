@@ -47,7 +47,7 @@ func _initialize():
 	# The herd walks on, carries its strays along and halts at the water.
 	var march=Herd.new()
 	march.setup("drive",3)
-	var began=march.herd_spots()
+	var began=march.herd_spots().duplicate()
 	march.lot[0].p=began[10]+Vector2(0,40)
 	march.tick(1.0/60,march.lot[0].p,0)
 	march.tick(1.0/60,away,0)
@@ -92,6 +92,56 @@ func _initialize():
 	check(sent.call_hand(sent.lot[-1].p),"a hand can fetch one")
 	for t in 60*90:sent.tick(1.0/60,away,0)
 	check(sent.brought_up()==1 and not sent.lot[3].worked,"and it is not your work")
+	# Herd cattle answer to riders. A walk parts them, a gallop scatters them, and they settle again.
+	for kind in ["drive","watch"]:
+		var results=[]
+		for speed in [60,157]:
+			var h=Herd.new()
+			h.setup(kind,3)
+			if h.column:h.column.pace=0
+			h.falls.clear()
+			h.tick(1.0/60,away,0)
+			var rest_at=h.herd_spots().duplicate()
+			var from=rest_at[8]-Vector2(150,0)
+			for t in int(300.0/speed*60):h.tick(1.0/60,from+Vector2(speed*t/60.0,0),speed)
+			var most=0.0
+			var stirred=0
+			for i in rest_at.size():
+				var moved=rest_at[i].distance_to(h.herd_spots()[i])
+				most=maxf(most,moved)
+				if moved>8:stirred+=1
+			results.append([most,stirred])
+			check(h.scares==(1 if speed>115 else 0),"only a gallop spooks the herd %s %d"%[kind,h.scares])
+			for t in 60*14:h.tick(1.0/60,away,0)
+			for i in rest_at.size():check(rest_at[i].distance_to(h.herd_spots()[i])<14,"herd settles again")
+		check(results[0][0]>12 and results[1][0]>results[0][0] and results[1][1]>results[0][1],"walk parts, gallop scatters %s %s"%[kind,results])
+	var crowd=Herd.new()
+	crowd.setup("drive",3)
+	crowd.lot[0].p=crowd.column.points[9]+Vector2(0,50)
+	crowd.lot[0].seen=true
+	crowd.settle(crowd.lot[0])
+	crowd.tick(1.0/60,away,0)
+	var stood=crowd.lot[0].p
+	for t in 20:crowd.tick(1.0/60,stood-Vector2(20,0),60)
+	check(crowd.lot[0].p.distance_to(crowd.lot[0].base)>8 and crowd.lot[0].home,"returned strays react and stay in the herd")
+	# One call moves a whole bunch.
+	var gang=Herd.new()
+	gang.setup("roundup",5)
+	gang.falls.clear()
+	for i in 4:
+		gang.lot[i].seen=true
+		gang.lot[i].p=Vector2(1500,1150)+Vector2(i%2*80,i/2*80)
+	gang.lot[7].seen=true
+	gang.lot[7].p=Vector2(2600,500)
+	gang.call_hand(Vector2(1500,1150))
+	check(gang.bunch().size()==4,"four in the bunch, not the far one")
+	var set_out=[]
+	for i in 4:set_out.append(gang.lot[i].p)
+	for t in 60*14:gang.tick(1.0/60,away,0)
+	for i in 4:check(gang.lot[i].home or gang.lot[i].p.distance_to(set_out[i])>60,"every one of them moves")
+	for t in 60*60:gang.tick(1.0/60,away,0)
+	for i in 4:check(gang.lot[i].home and not gang.lot[i].worked,"the whole bunch comes in")
+	check(gang.helped==-1 and gang.assist_used==1 and not gang.lot[7].home,"one call, then back to the tail")
 	var pick=Herd.new()
 	pick.setup("roundup",5)
 	pick.lot[0].seen=true
