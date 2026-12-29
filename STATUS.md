@@ -37,3 +37,11 @@ Add a dated section for each change. Include owner, branch or PR, source revisio
 [Actions](https://github.com/ShakerLake/the-drag-hand/actions/workflows/build.yml) tests pull requests into main. A push to main or Run workflow also exports Web, Windows and Linux after the tests pass. Use the run matching the desired commit. Download the three artifacts within 14 days. Serve the Web folder over HTTP, keep the Windows EXE and PCK together, and unpack the Linux tarball before launching.
 
 CI uses Godot 4.7.2 and matching templates. The Web artifact is a standard Godot export. The private host's mobile wrapper is separate. Check rotation and storage before manual deployment. No publishing or signing credentials are used.
+
+## 28 December 2026 • M3 audit and fixes
+Owner Claude • branch claude/m3-audit-fixes • from 5678604 • **source only, not packaged or live**
+
+- Call now sends the hand to the steer marked in gold. Tracks are fixed prints that bend toward an area. Restarting a roundup keeps its map. Findings and open design questions are in [the audit](docs/AUDIT_M3.md).
+- Eleven suites pass on Godot 4.7.2, including the new layout suite. Not tested on a phone or with a controller.
+- Saves are unchanged. No new fields.
+- Next owner: Astra, to review and package. Please watch whether the fixed tracks are readable on a phone and how long a first search takes.

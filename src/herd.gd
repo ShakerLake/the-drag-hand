@@ -61,6 +61,29 @@ func setup(kind, layout=1):
 			"facing":1,"alarm":0.0,"urge":0.0,"home":false,"worked":false,
 			"stride":0.0,"seen":kind=="watch"})
 
+	if kind != "watch":
+		for i in lot.size():
+			lot[i].trail = lay_trail(lot[i].p, int(layout)*31+i)
+
+# Prints stay where the steer left them. It wandered off from the herd, so the
+# trail runs from that side with bends. It leads into an area and stops short.
+const TRAIL_GAP = 96
+static func lay_trail(end, seed_id):
+	var rng = RandomNumberGenerator.new()
+	rng.seed = seed_id
+	var prints = []
+	var bend = rng.randf_range(0.5,0.9)*(1 if rng.randi()%2 else -1)
+	var out = end.direction_to(CENTER)
+	var side = out.orthogonal()
+	var last = end
+	for j in 18:
+		var along = TRAIL_GAP+j*34
+		var p = end+out*along+side*sin(along*0.0085)*bend*130
+		if p.distance_to(CENTER) < 190: break
+		prints.append({"p":p.clamp(MARGIN,MAP_SIZE-MARGIN),"a":(last-p).angle()})
+		last = p
+	return prints
+
 func bound_rider(pos):
 	if mode == "watch": return bound(pos,pos)
 	return pos.clamp(MARGIN, MAP_SIZE-MARGIN)
@@ -85,13 +108,10 @@ func nearest(pos):
 			best = i
 	return best
 
-func call_hand():
+# Send the hand to the steer the rider is working, the same one the gold arrow marks.
+func call_hand(pos):
 	if helped >= 0: return false
-	var far = 9999.0
-	for i in lot.size():
-		if lot[i].seen and not lot[i].home and lot[i].p.x < far:
-			helped = i
-			far = lot[i].p.x
+	helped = nearest(pos)
 	if helped >= 0:
 		assist_used += 1
 	return helped >= 0

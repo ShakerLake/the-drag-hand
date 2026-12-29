@@ -138,6 +138,16 @@ func run():
 	g.choose("river")
 	for step_name in ["feed","feed","feed","south","north"]:g.choose(step_name)
 	check(g.s.best==5,"river")
+	g.choose("north")
+	check(g.evening.route==5,"extra tap after the last group")
+	g.choose("river")
+	for i in 9:
+		if g.evening.route<4:g.choose("feed")
+	check(g.evening.restock>=0,"no feed on credit")
+	g.enter("roundup",false)
+	var first=g.herd.lot[0].p
+	g.choose("restart")
+	check(g.herd.lot[0].p==first,"restart keeps the roundup layout")
 	g.choose("title")
 	check(FileAccess.get_file_as_string(Record.PATH)==baseline,"isolated camp visit")
 	g.fresh()

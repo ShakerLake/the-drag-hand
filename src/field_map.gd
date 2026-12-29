@@ -21,22 +21,26 @@ func update(g):
 				g.say(g.NAMES[g.friend-1]+" rides over. “I’ve got this one. Go find the others.”",4)
 				break
 
+# Tracks are marks on the ground. They never turn to face the rider.
 func tracks(g):
+	var near=false
 	for a in g.herd.lot:
 		if a.seen:continue
-		var distance=g.player.distance_to(a.p)
-		if distance>520:continue
-		var dir=g.player.direction_to(a.p)
-		for j in range(3,10):
-			var p=g.screen(a.p-dir*34*j)
-			if p.distance_to(g.screen(g.player))>165:continue
-			g.draw_set_transform(p,dir.angle())
-			for side in [-1,1]:
-				g.box(Rect2(-3,side*3,6,3),Color("693b28"))
-				g.box(Rect2(-2,side*3,3,2),Color("39201d"))
-			g.draw_set_transform(Vector2.ZERO)
-		if distance<430:g.tag(g.screen(g.player)-Vector2(0,72),"Fresh tracks")
-		break
+		near=hoofprints(g,a.trail) or near
+	if near:g.tag(g.screen(g.player)-Vector2(0,72),"Fresh tracks")
+
+static func hoofprints(g,trail):
+	var near=false
+	for mark in trail:
+		var d=g.player.distance_to(mark.p)
+		if d>230:continue
+		if d<120:near=true
+		g.draw_set_transform(g.screen(mark.p),mark.a)
+		for side in [-1,1]:
+			g.box(Rect2(-3,side*3,6,3),Color("693b28"))
+			g.box(Rect2(-2,side*3,3,2),Color("39201d"))
+	g.draw_set_transform(Vector2.ZERO)
+	return near
 
 func draw(g,full):
 	var base=Vector2(56,51) if full else Vector2(301,16)
@@ -45,7 +49,8 @@ func draw(g,full):
 	if full:
 		g.plate(Rect2(36,10,568,337),g.INK,g.GOLD)
 		g.heading(320,39,"Medina Range",20,g.TAN)
-		g.txt(555,37,"N ↑",13,g.GOLD,true)
+		g.txt(550,37,"N",13,g.GOLD,true)
+		g.arrow(Vector2(566,32),g.GOLD,PI)
 		g.box(Rect2(base,size),Color("724e36"))
 	else:g.plate(Rect2(293,10,136,48))
 	for c in visited:

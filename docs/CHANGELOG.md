@@ -17,3 +17,6 @@ Godot 4.8 headless passed smoke, camp_guard, save_guard, herd_guard and watch_ru
 Adopted lead coordination, specialist boundaries, independent review and release checks. Included the v0.2 narrative reference. No gameplay or save format changes. The original 1C archive remains the rollback point.
 
 Linux headless smoke passed with Godot 4.8 stable, three worked in 19 simulated seconds and zero failures. README targets 4.7.2, which was not retested here. Initial editor import logged a profiler directory error and image warning. Fresh isolated check passed cleanly. Device and export checks pending. See BUGS for review findings.
+
+# Unreleased • M3 fixes
+The hand you call rides to the steer beside you. Hoofprints stay on the ground and bend toward an area instead of pointing at the steer. Restart keeps the roundup map. The test runner fails on script errors. See AUDIT_M3.
