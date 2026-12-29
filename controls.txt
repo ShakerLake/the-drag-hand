@@ -1,4 +1,4 @@
-THE DRAG HAND  /  MILESTONE 1
+THE DRAG HAND  /  MILESTONE 3
 The Eighth Stray
 
 Extract the whole folder. On Windows keep the .exe and .pck together.
@@ -8,9 +8,10 @@ Move with WASD or arrows. Hold Shift to gallop. E or Space acts.
 Choose with Enter, click, or number keys. P pauses. M toggles audio.
 Controller: left stick, RT to gallop, A to act, D-pad to select, Start to pause.
 
-Ride into the ring behind a steer. Guide it east to the grazing cattle marked green on the map.
+Tap the minimap or press Tab or Y to check landmarks. Look for hoofprints.
+Ride into the ring behind a steer. Guide it to the grazing cattle marked green on the map.
 Work two yourself without emptying the mare's bar to earn Flank.
-Call a hand to recover a stray. At camp, walk up to someone or the fire.
+Call a hand near a stray. At camp, walk up to someone or the fire.
 Continue restarts the last story scene. The roundup is a bonus challenge.
 
 PECAN HOLLOW  /  1C

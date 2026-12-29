@@ -12,13 +12,14 @@ func _initialize():
 	var trial=Herd.new()
 	trial.setup("drive")
 	trial.lot[0].p=Vector2(826,219)
-	trial.tick(1.0/60,away,0)
+	trial.tick(1.0/60,trial.lot[0].p,0)
 	check(trial.in_pen()==0,"longitude alone cannot return a stray")
 	check(Herd.bound(Vector2(835,219),Vector2(798,219))==Vector2(835,219),"free movement around pasture")
 	for start in [Vector2(780,357),Vector2(952,222),Vector2(977,530)]:
 		var h=Herd.new()
 		h.setup("drive")
 		h.lot[0].p=start
+		h.tick(1.0/60,start,0)
 		for t in 240:h.tick(1.0/60,away,0)
 		check(h.lot[0].home and h.in_pen()==1,"stray should settle from "+str(start))
 		check(not h.lot[0].worked,"free movement should not grant credit")
@@ -27,10 +28,15 @@ func _initialize():
 		h.setup(kind)
 		for t in 300:h.tick(1.0/60,away,0)
 		check(h.in_pen()==0,kind+" needs intervention")
-		for t in 8000:
+		if kind=="watch":
+			check(h.bound_rider(Herd.MAP_SIZE)==Herd.AREA.end,"watch bounds")
+			check(h.nearest(away)>=0,"watch strays known")
+		else:
+			for a in h.lot:h.tick(1.0/60,a.p,0)
+		for t in 5500:
 			if h.in_pen()==h.lot.size(): break
 			if h.helped<0:h.call_hand()
-			h.tick(1.0/60,away,0)
+			h.tick(0.1,away,0)
 		check(h.in_pen()==h.lot.size(),kind+" all returned with help")
 		var used=[]
 		for a in h.lot:

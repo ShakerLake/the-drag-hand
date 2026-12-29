@@ -1,10 +1,12 @@
 extends RefCounted
 ## Slot for a single local campaign. Checkpoint only at explicit story boundaries.
 const PATH = "user://bell_1.json"
-const STEPS = ["drive","tally","credit","camp","tracks","rabbit","watch","incident","chase","morning","result"]
-const DEFAULTS = {"version":1,"phase":"drive","tally":"","nell":0,"kit":0,"tom":0,"coin":0,"spent":"","hunt":"","passed":false,"scares":0,"saved":0,"seconds":0,"helper":"","red":false,"watch_calls":0,"mare":"","done":[],"logbook":[],"bond":0,"rations":0,"best":0,"meal":"","weather":"late"}
+const STEPS = ["drive","tally","credit","camp","tracks","rabbit","watch","incident","chase","morning","reckoning","saddle","result"]
+const DEFAULTS = {"version":1,"phase":"drive","tally":"","nell":0,"kit":0,"tom":0,"coin":0,"spent":"","hunt":"","passed":false,"scares":0,"saved":0,"seconds":0,"helper":"","red":false,"watch_calls":0,"mare":"","done":[],"logbook":[],"bond":0,"rations":0,"best":0,"meal":"","weather":"late","layout":1,"promise":"","verdict":"","cinch":""}
 const ACTIVITIES = ["Kit","Nell","Tom","hunt","fish","cook","mare","roster","song","cards","lamp"]
 const OPTIONS = {
+	"promise":["","pledged","declined"], "verdict":["","kept","broken","repaired"],
+	"cinch":["","checked","loose","fixed"],
 	"weather":["early","late"],"meal":["","biscuits","stew"], "phase": STEPS, "tally":["","book","coin","cuff"], "helper":["","Kit","Nell","Tom"],
 	"hunt":["","share","sell","spare"], "mare":["","lost","rescued","sold","caught"]
 }
@@ -26,7 +28,7 @@ func decode(raw):
 		if typeof(DEFAULTS[key]) == TYPE_INT:
 			# JSON numbers come back as floats.
 			if typeof(value) not in [TYPE_FLOAT, TYPE_INT]: return null
-			if not is_finite(value) or abs(value) > 2147483647 or value != int(value): return null
+			if not is_finite(value) or abs(value) > (4294967295 if key=="layout" else 2147483647) or value != int(value): return null
 			if value < 0 and key not in ["kit","nell","tom"]: return null
 			value = int(value)
 		elif typeof(value) != typeof(DEFAULTS[key]):
@@ -34,6 +36,9 @@ func decode(raw):
 		if OPTIONS.has(key) and value not in OPTIONS[key]: return null
 		state[key] = value
 	if state.version != 1 or state.best > 5: return null
+	if state.verdict != "" and state.promise != "pledged":return null
+	if state.phase == "reckoning" and (state.promise != "pledged" or state.verdict != ""):return null
+	if state.phase == "saddle" and state.verdict == "":return null
 	if state.done.size() > 4 or state.done.size() != state.logbook.size(): return null
 	for i in state.done.size():
 		var activity = state.done[i]

@@ -72,7 +72,7 @@ func draw(g):
 
 # Alternate outcomes and all their intermediate inputs spend the same camp turn.
 const ACTIVITY = {
-	"Kit":"Kit", "Nell":"Nell", "Tom":"Tom",
+	"Kit":"Kit", "pledge":"Kit", "decline":"Kit", "Nell":"Nell", "Tom":"Tom",
 	"hunt":"hunt", "share":"hunt", "sell":"hunt", "spare":"hunt",
 	"cast":"fish", "hook":"fish", "give_fish":"fish", "sell_fish":"fish",
 	"stew":"cook", "biscuits":"cook", "brush":"mare", "apple":"mare",
@@ -91,6 +91,7 @@ func available(g, key):
 	if g.phase != "camp":
 		return false
 	match key:
+		"pledge","decline":return g.s.promise == ""
 		"apple","deal": return g.s.coin > 0
 		"hook": return g.overlay == "hook" and casts < 3
 		"give_fish","sell_fish": return g.overlay == "basket" and casts == 3 and hits_fish > 0
@@ -120,6 +121,58 @@ func open(g,i):
 func state(value):
 	return "Ally" if value>0 else ("Rival" if value<0 else "Neutral")
 
+func promise_memory(s):
+	match s.verdict:
+		"kept": return "You kept your word to Kit at breakfast."
+		"broken": return "You broke your word to Kit in front of Nell."
+		"repaired": return "You took Kit’s next watch. Nell wrote it down."
+	match s.promise:
+		"pledged": return "Nell heard you promise to vouch for Kit at breakfast."
+		"declined": return "You made Kit no promise. Nell heard your answer."
+	return ""
+
+func crew_page(g, hand):
+	var s=g.s
+	var options=[]
+	var lines=[]
+	var row=TASKS.find(hand)+9
+	var who=["KIT BELL","NELL MERCER","TOM PRICE"][row-9]
+	var can_visit=available(g,hand)
+	var promise=promise_memory(s)
+	var title={"Kit":"Half a ferry","Nell":"An empty seat","Tom":"The wide turn"}[hand]
+	match hand:
+		"Kit":
+			match s.tally:
+				"book":lines.append("Writing all eight in Ada’s book put Kit on his guard.")
+				"coin":lines.append("You took Kit’s dollar to leave the page blank.")
+				"cuff":lines.append("You kept the count between you and Kit.")
+			if promise!="":lines.append(promise)
+			elif "Kit" in s.done:lines.append("Kit put your name on his ferry sketch.")
+			if can_visit:
+				lines.append("Kit slides his ferry sketch over. “Half’s yours.”")
+				lines.append("“At breakfast, will you put in a word for me?”")
+				lines.append("Nell looks up from her coffee. She’s listening.")
+				options.append(["Promise to vouch for Kit   •   1 turn","pledge"])
+				options.append(["Draw the ferry together, no promises   •   1 turn","decline"])
+		"Nell":
+			if promise!="":lines.append(promise)
+			if s.nell<0:lines.append("Nell heard you claim her work. Check the watch slate.")
+			if s.hunt=="share":lines.append("Nell remembers who saved her a plate.")
+			if s.meal=="biscuits":lines.append("She slips your second biscuit in her pocket.")
+			if can_visit:
+				lines.append("“This cough gets worse every mile I ride in that dust.”")
+				lines.append("Nell moves her coat off the log. “I used to ride flank.”")
+				options.append(["Take her late shift   •   1 turn","Nell"])
+		"Tom":
+			if can_visit:
+				lines.append("Tom draws an arc in the dirt with his boot.")
+				lines.append("“Look where you want her to go.”")
+				options.append(["Practice with Tom   •   Calmer watch   •   1 turn","Tom"])
+	if hand in s.done and hand!="Kit":lines.append(s.logbook[s.done.find(hand)])
+	if lines.is_empty():lines.append("Time to saddle up. The night watch is due.")
+	options.append(["Back to camp","cancel"])
+	g.card(title,who+"    /    "+state(s[hand.to_lower()]),lines,options,row)
+
 func action(g,key):
 	# Consume stale actions here, before rewards, scene transitions or checkpoint writes.
 	# Returning false would forward rejected hunts to Trail.choose.
@@ -127,7 +180,7 @@ func action(g,key):
 		return true
 	var s=g.s
 	match key:
-		"journal","song","cook","fire","fish","cards","mare","roster","river_info":g.popup(key)
+		"crew_memory","journal","song","cook","fire","fish","cards","mare","roster","river_info":g.popup(key)
 		"preview":
 			g.visiting=true
 			g.run=g.Record.new()
@@ -137,6 +190,10 @@ func action(g,key):
 			g.s.weather="late"
 			g.enter("camp",false)
 			g.say("Practice camp   •   Your story save is safe.",4)
+		"pledge","decline":
+			s.promise="pledged" if key=="pledge" else "declined"
+			s.kit+=1
+			finish(g,"Kit",promise_memory(s))
 		"Kit","Tom","Nell":
 			s[key.to_lower()]+=1
 			finish(g,key,{"Kit":"Kit pencils your name on the ferry. He’ll ride for you.","Nell":"You take Nell’s late shift. She lets the old score go.","Tom":"Tom shows you a wide turn. Watch cattle spook less."}[key])
@@ -249,13 +306,26 @@ func menu(g,k):
 	var back=["Back to camp","cancel"]
 	var o=[]
 	match k:
+		"Kit","Nell","Tom":crew_page(g,k)
+		"crew_memory":
+			var lines=["Kit   •   "+state(s.kit)+"      Nell   •   "+state(s.nell)+"      Tom   •   "+state(s.tom)]
+			if promise_memory(s)!="":lines.append(promise_memory(s))
+			if s.mare=="sold":lines.append("Kit knows you took money for the horse.")
+			if s.hunt=="share":lines.append("Nell remembers the supper you saved her.")
+			if s.meal=="biscuits":lines.append("You baked an extra biscuit for Nell.")
+			if "Nell" in s.done:lines.append("You covered Nell’s late shift.")
+			if "Tom" in s.done:lines.append("Tom’s lesson helped settle the cattle on watch.")
+			if s.cinch=="fixed":lines.append("You caught the loose cinch before riding out.")
+			if s.cinch=="loose":lines.append("Kit left your cinch loose. Juniper tires sooner.")
+			if lines.size()==1:lines.append("Talk to the hands around the fire to learn their stories.")
+			g.card("What they remember","BELL OUTFIT    /    CREW",lines,[["Back to journal","journal"] if g.phase=="camp" else ["Back","cancel"]])
 		"journal":
 			var crew="Kit   %s     /     Nell   %s     /     Tom   %s"%[state(s.kit),state(s.nell),state(s.tom)]
 			var lines=[TrailSky.forecast(s),crew,"Juniper   •   Steady mare    /    Bond %d    /    Rations %d"%[s.bond,s.rations]]
 			lines.append_array(s.logbook)
 			if s.done.is_empty():lines.append("Visit hands, the creek, wagon, cards or horse. Pick four.")
 			var mode="VISIT MODE    /    UNSAVED" if g.visiting else "THE BELL OUTFIT"
-			g.card("Camp journal",mode+"    /    "+TrailSky.label(s,"camp"),lines,[back,["Start night watch","watch_now"]])
+			g.card("Camp journal",mode+"    /    "+TrailSky.label(s,"camp"),lines,[back,["Crew memories","crew_memory"],["Start night watch","watch_now"]])
 		"receipt":g.card("Around the fire","EVENING RECORD",[report,"%d activities left. Green labels show completed visits."%(4-s.done.size())],[back,["Open journal","journal"],["Start night watch","watch_now"]])
 		"fire":
 			if s.done.size()<4:

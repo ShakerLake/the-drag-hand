@@ -15,6 +15,19 @@ const GRAZING = [
 	Vector2(1058,286), Vector2(1064,401), Vector2(906,477)
 ]
 const AREA = Rect2(62,212,1028,350)
+const MAP_SIZE = Vector2(3200,1920)
+const START = Vector2(1100,600)
+const SIGHT = 280
+# Initial three are also the opening drive. Keep the seeded search within
+# each area so the directions given by riders stay valid.
+const SEARCH = [
+	Vector2(550,790), Vector2(2180,440), Vector2(1710,1460),
+	Vector2(395,325), Vector2(460,1430), Vector2(1040,1660),
+	Vector2(1370,1090), Vector2(1530,310), Vector2(2160,1020),
+	Vector2(2700,630), Vector2(2810,1530), Vector2(2290,1640)
+]
+const MARGIN = Vector2(34,55)
+const STOCK_MARGIN = Vector2(104,125)
 var lot = []
 var helped = -1
 var helper = Vector2(657,253)
@@ -28,18 +41,29 @@ var bolt_range = 39.0
 var winded = false
 var assist_used = 0
 
-func setup(kind):
+func setup(kind, layout=1):
 	mode = kind
-	var spots = [Vector2(268,365),Vector2(390,299),Vector2(487,437)]
+	lot.clear()
+	helped = -1
+	helper = Vector2(657,253)
+	var spots = []
 	if kind == "watch":
 		spots = [Vector2(619,372),Vector2(710,294)]
 		helper = Vector2(427,280)
-	elif kind == "roundup":
-		spots.clear()
-		for i in 12:
-			spots.append(Vector2(225+(i/3)*98+(i%3)*17,278+(i%3)*85+sin(i)*18))
+	else:
+		var rng = RandomNumberGenerator.new()
+		rng.seed = int(layout)
+		var count = SEARCH.size() if kind == "roundup" else 3
+		for i in count:
+			spots.append(SEARCH[i] + Vector2(rng.randi_range(-70,70),rng.randi_range(-70,70)))
 	for i in spots.size():
-		lot.append({"p":spots[i],"v":Vector2.ZERO,"coat":3 if i==2 else i%3,"facing":1,"alarm":0.0,"urge":0.0,"home":false,"worked":false,"stride":0.0})
+		lot.append({"p":spots[i],"v":Vector2.ZERO,"coat":3 if i==2 else i%3,
+			"facing":1,"alarm":0.0,"urge":0.0,"home":false,"worked":false,
+			"stride":0.0,"seen":kind=="watch"})
+
+func bound_rider(pos):
+	if mode == "watch": return bound(pos,pos)
+	return pos.clamp(MARGIN, MAP_SIZE-MARGIN)
 
 func in_pen():
 	var n = 0
@@ -56,7 +80,7 @@ func qualified():
 func nearest(pos):
 	var best = -1
 	for i in lot.size():
-		if lot[i].home: continue
+		if lot[i].home or not lot[i].seen: continue
 		if best == -1 or pos.distance_squared_to(lot[i].p)<pos.distance_squared_to(lot[best].p):
 			best = i
 	return best
@@ -65,7 +89,7 @@ func call_hand():
 	if helped >= 0: return false
 	var far = 9999.0
 	for i in lot.size():
-		if not lot[i].home and lot[i].p.x < far:
+		if lot[i].seen and not lot[i].home and lot[i].p.x < far:
 			helped = i
 			far = lot[i].p.x
 	if helped >= 0:
@@ -128,6 +152,9 @@ func tick(dt,pos,speed):
 			continue
 		var away = a.p-pos
 		var dist = away.length()
+		if not a.seen:
+			if dist > SIGHT: continue
+			a.seen = true
 		var power = clampf((101-dist)/58,0,1)
 		var vec = away.normalized()
 		var aim = a.p.direction_to(CENTER)
@@ -155,18 +182,23 @@ func tick(dt,pos,speed):
 			steer = steer.lerp(a.p.direction_to(neighbor)*78,pull)
 		# Short-range separation. A moving neighbor draws strays along gently.
 		for other in lot:
-			if other.home or other==a: continue
+			if not other.seen or other.home or other==a: continue
 			var diff = a.p-other.p
 			var r = diff.length()
 			if r<39: steer += diff.normalized()*(39-r)*2.2
 			elif r<94 and other.v.length()>30 and a.urge>0:
 				steer += other.v.limit_length(60)*0.13 - diff.normalized()*5
-		if a.p.y < 258: steer.y = maxf(steer.y,(258-a.p.y)*1.4)
-		if a.p.y > 518: steer.y = minf(steer.y,(518-a.p.y)*1.4)
+		if mode == "watch":
+			if a.p.y < 258: steer.y = maxf(steer.y,(258-a.p.y)*1.4)
+			if a.p.y > 518: steer.y = minf(steer.y,(518-a.p.y)*1.4)
 		a.v = a.v.lerp(steer,1-exp(-dt*6.7))
 		a.p += a.v*dt
-		a.p.x = clampf(a.p.x,120,1070)
-		a.p.y = clampf(a.p.y,231,538)
+		if mode == "watch":
+			a.p.x = clampf(a.p.x,120,1070)
+			a.p.y = clampf(a.p.y,231,538)
+		else:
+			# Leave room for the rider behind a stray at every edge.
+			a.p = a.p.clamp(STOCK_MARGIN, MAP_SIZE-STOCK_MARGIN)
 		a.stride += a.v.length()*dt
 		if abs(a.v.x)>6: a.facing = sign(a.v.x)
 		if a.p.distance_squared_to(neighbor) <= 60*60:

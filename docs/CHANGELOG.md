@@ -1,3 +1,8 @@
+# 3 • Medina Range
+Search twelve landmarks for scattered cattle. The chart records explored ground. Kit and Nell remember the promise at camp. Check the saddle before riding out. A trusted hand can volunteer in the roundup.
+
+All ten Godot 4.8 suites passed. The browser preview reached the first ride and opened the chart. Physical phone QA remains open.
+
 # 2B • Last light
 Added saved forecasts, hourly camp turns, dusk, rain, lantern duty, wet tracking, a fleeing rabbit and weather-sensitive night watch. The original 2A source is the rollback point.
 

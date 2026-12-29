@@ -14,20 +14,35 @@ func step(count):
 	for i in count:g._physics_process(1.0/60.0)
 func finish_with_hand():
 	var start=g.phase
+	if start!="watch":
+		for a in g.herd.lot:
+			for i in 3000:
+				if a.seen:break
+				g.stick_pos=g.player.direction_to(a.p)
+				step(1)
+			check(a.seen,"found stray")
+			g.stick_pos=Vector2.ZERO
+			for i in 3900:
+				if a.home:break
+				if g.herd.helped<0:g.interact()
+				step(1)
+			check(a.home,"helper returned stray")
 	for i in 8000:
 		if g.phase!=start:return
 		if g.herd.helped<0 and g.herd.in_pen()<g.herd.lot.size():g.interact()
 		step(1)
 	check(false,"stalled "+start)
 func steer():
-	# Approach from the west and keep pace with one loose animal at a time.
-	for i in range(3):
-		var a=g.herd.lot[i]
-		for j in 1300:
+	# Stay outside the flight zone until directly opposite the grazing herd.
+	for a in g.herd.lot:
+		for j in 4600:
 			if a.home:break
-			var gap=a.p-g.player
-			var destination=a.p-a.p.direction_to(Herd.CENTER)*33
-			if gap.x<0 and abs(gap.y)>65:destination=Vector2(a.p.x-96,g.player.y)
+			var behind=Herd.CENTER.direction_to(a.p)
+			var offset=g.player-a.p
+			var arc=offset.angle_to(behind)
+			var destination=a.p+behind*39
+			if absf(arc)>0.18:
+				destination=a.p+offset.normalized().rotated(clampf(arc,-0.42,0.42))*126
 			g.stick_pos=((destination-g.player)*0.13).limit_length()
 			step(1)
 		g.stick_pos=Vector2.ZERO
@@ -67,7 +82,7 @@ func run():
 	g.choose("result")
 	g.choose("roundup")
 	finish_with_hand()
-	check(g.phase=="score","12-head roundup")
+	check(g.phase=="score" and g.herd.in_pen()==12,"12-head roundup")
 	g.fresh()
 	finish_with_hand()
 	check(not g.s.passed,"delegation does not earn promotion")
@@ -103,8 +118,9 @@ func run():
 				check(loaded.resume() and (talk in loaded.data.done or loaded.data.spent==talk),"save matrix")
 	g.fresh()
 	g.boost_id=1
-	g.stick_pos=Vector2.RIGHT
-	step(460)
+	for i in 460:
+		g.stick_pos=g.player.direction_to(g.herd.lot[0].p)
+		step(1)
 	check(g.herd.tired and g.herd.scares>0,"fatigue & bolts")
 	g.choose("title")
 	var baseline=FileAccess.get_file_as_string(Record.PATH)

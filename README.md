@@ -1,6 +1,6 @@
 # The Drag Hand · The Eighth Stray
 
-A single-player Godot 4 slice of the first day on the Bell drive. Milestone 2B includes one pasture, a camp, a short hunt, a watch, a possible chase, breakfast, the first promotion and a repeatable 12-head roundup. The rest of the northbound campaign is still in design.
+A single-player Godot 4 slice of the first day on the Bell drive. Milestone 3 includes the 3200 × 1920 Medina Range, a camp, a short hunt, a watch, a possible chase, breakfast, the first promotion and a repeatable 12-head roundup. The rest of the northbound campaign is still in design.
 
 ## Play
 
@@ -13,9 +13,10 @@ Import project.godot in Godot 4.7.2 and press F5. Use the Compatibility renderer
 | Call, talk, inspect | Space or E | A | Labeled action button |
 | Choose | Arrows then Enter, number or click | D-pad then A | Tap the line |
 | Pause or back | P or Esc | Start or B | Pause in play, back in menus |
+| Range chart | Tab | Y | Tap the minimap |
 | Sound or guide | M or H | Pause menu | Pause menu |
 
-The gold star is you. The gold arrow marks the nearest steer. The white ring is a good place to approach from. Keep moving into that gap and let the animal turn away. Sweep behind a stray to change its heading. If a steer doubles back, loop around outside its flight zone. Ease the strays toward the green cluster east of the creek. When they see their herd they will drift in on their own. Calling a hand sends them to the westernmost loose steer. To earn Flank, personally pressure at least two steers from behind and never fully drain your mare. The HUD tracks the head you have worked. You can retry after breakfast without replaying your choices.
+The gold star is you. Check the highlighted landmarks for tracks. The guide only marks a nearby steer. The white ring is a good place to approach from. Keep moving into that gap and let the animal turn away. Sweep behind a stray to change its heading. If a steer doubles back, loop around outside its flight zone. Ease the strays toward the green cluster on your chart. When they see their herd they will drift in on their own. Get close to a stray before calling a hand. To earn Flank, personally pressure at least two steers from behind and never fully drain your mare. The HUD tracks the head you have worked. You can retry after breakfast without replaying your choices.
 
 At camp, walk close to a hand or tap a label. Spend up to four turns. Journal (J) shows your crew, horse, supplies and completed visits. Use the fire or journal to begin watch. For the hunt, follow the three sets of tracks northwest. On watch, bring the two strays back. If you choose to ride after the thief, gallop left immediately and close with the gray horse. You can decline this timed event. The game continues if you lose her.
 
