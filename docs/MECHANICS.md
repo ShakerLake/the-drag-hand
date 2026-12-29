@@ -17,6 +17,13 @@ Ride along the resting herd at dusk and tally what passes. Your number can diffe
 **5. The two-gate sort • M5 • M**
 Cut cattle by brand through one of two gates while a buyer's clock runs. Marks are shapes, so color is never the only cue. A partner can hold a group. *Pays off:* the finale. Build it early as a small roundup game so players are fluent by Dodge.
 
+## The moving herd • standing direction from Chuck
+The first version is built on claude/moving-herd: the herd walks, you catch it up. What it opens up next:
+- **Dropouts • S.** Now and then an animal slows and falls out of the line. The drag hand is the one who sees it. This is the title, as a mechanic.
+- **Set the pace • M.** From Point you choose slow and healthy or fast and thin. From drag you live with somebody else's choice.
+- **Bends and narrows • M.** At swing you keep the line from bunching at a turn or a gate.
+- **Water and noon halts • S.** The herd stops where it would really stop. Those halts are the natural breath between scenes.
+
 ## Riding and stock
 **6. Animals with names and habits • S.** A few steers have a trait. Eight leads others wherever he goes. One lame cow must be walked. One bolts from the left only. You learn them by working them.
 **7. Nerves • M.** The resting herd has a mood that rises with rain, noise and galloping. High nerves on watch can start a run. Singing lowers it, which finally gives the camp song a job.
