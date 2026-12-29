@@ -32,3 +32,6 @@ Cattle fall out at the back of the walking herd. Your partner warns you unless y
 
 # Unreleased • Graphics pass
 Own art for Pike, Julián, Inés and Ada. Seamless grass, trees with depth, a river at the end of the trail and lantern light at night.
+
+# Unreleased • Living herd
+Cattle ride into view from the screen edge. The herd walks faster and reacts to every rider. A called hand brings in the whole bunch.

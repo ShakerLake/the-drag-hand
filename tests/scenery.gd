@@ -7,6 +7,12 @@ func check(ok,label):
 	if not ok:
 		failures+=1
 		printerr("FAIL: ",label)
+# Records who is drawn, so an animal can never appear in the middle of the screen again.
+class Probe extends "res://src/trail.gd":
+	var drawn=[]
+	func pawn(pos,row,stride,dir,dim=false):
+		drawn.append(pos)
+		super.pawn(pos,row,stride,dir,dim)
 func _initialize():call_deferred("run")
 func run():
 	if OS.get_environment("TRAIL_TEST")!="1":
@@ -28,8 +34,9 @@ func run():
 	check(blocked.is_empty(),"nothing stands in the herd's way "+str(blocked.map(func(p):return p.p)))
 	g.enter("drive",false)
 	for i in Herd.SEARCH.size():check(not Land.water(Herd.SEARCH[i]+Vector2(70,70)) or i==5,"stray on dry land")
-	var tree=Land.props[Land.props.size()/2]
+	var tree=Land.props.filter(func(p):return p.r.size.x==112 and p.p.x>400 and p.p.x<2800)[0]
 	g.player=tree.p-Vector2(0,30)
+	for a in g.herd.lot:a.p=Vector2(150,150)
 	check(Land.covers(g,tree),"canopy fades over the rider")
 	g.player=tree.p+Vector2(0,30)
 	check(not Land.covers(g,tree),"solid when you pass in front")
@@ -46,6 +53,28 @@ func run():
 	g.enter("camp",false)
 	g.light_world()
 	check(g.gloom==Color.WHITE,"day is not dimmed")
+	var eye=Probe.new()
+	root.add_child(eye)
+	eye.set_physics_process(false)
+	eye.visiting=true
+	eye.enter("roundup",false)
+	for a in eye.herd.lot:
+		eye.player=(a.p+Vector2(310,0)) if a.p.x<1600 else (a.p-Vector2(310,0))
+		eye.camera=eye.cam_goal()
+		a.seen=false
+		eye.drawn.clear()
+		eye.queue_redraw()
+		await process_frame
+		await process_frame
+		check(a.p in eye.drawn and not a.seen,"stray is already there at the edge of view")
+	eye.herd.fall_out()
+	eye.queue_redraw()
+	eye.drawn.clear()
+	await process_frame
+	await process_frame
+	check(eye.herd.lot[-1].p in eye.drawn,"a dropout never vanishes from the line")
+	for a in [eye.music,eye.fx,eye.hoof]:a.stop()
+	eye.queue_free()
 	for a in [g.music,g.fx,g.hoof]:a.stop()
 	await create_timer(0.4).timeout
 	g.queue_free()

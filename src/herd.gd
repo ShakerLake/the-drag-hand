@@ -1,5 +1,6 @@
 extends RefCounted
 ## Deterministic, graphics-independent herd. A steer belongs to exactly one lot.
+const Nerves = preload("res://src/nerves.gd")
 const Column = preload("res://src/column.gd")
 # Night camp keeps the herd bedded down here. By day it walks. See column.gd.
 # Locations shared by the simulation, the world renderer and the trail map.
@@ -32,6 +33,12 @@ const MARGIN = Vector2(34,55)
 const STOCK_MARGIN = Vector2(104,125)
 var lot = []
 var column = null
+# The bedded night herd, animal by animal.
+var beds = []
+var bed_spots = []
+# Who rides with you: 1 Kit, 2 Nell, 3 Tom. The other two hold their places by the herd.
+var partner = 2
+var ruffled = 0.0
 # Times when an animal slows and falls out of the walking line.
 var falls = []
 var helped = -1
@@ -48,7 +55,7 @@ var assist_used = 0
 
 func setup(kind, layout=1):
 	mode = kind
-	column = Column.new(13.0 if kind == "drive" else 9.0) if kind != "watch" else null
+	column = Column.new(21.0 if kind == "drive" else 15.0) if kind != "watch" else null
 	if column: helper = column.place(Vector2(Column.LENGTH+70,46))
 	lot.clear()
 	helped = -1
@@ -66,7 +73,7 @@ func setup(kind, layout=1):
 	for i in spots.size():
 		lot.append({"p":spots[i],"v":Vector2.ZERO,"coat":3 if i==2 else i%3,
 			"facing":1,"alarm":0.0,"urge":0.0,"home":false,"worked":false,
-			"stride":0.0,"seen":kind=="watch","drop":false,"lag":0.0})
+			"stride":0.0,"seen":kind=="watch","drop":false,"lag":0.0,"beast":Nerves.calm()})
 
 	falls.clear()
 	if kind != "watch":
@@ -125,7 +132,7 @@ func fall_out():
 	var coat = column.coats[i]
 	column.remove(i)
 	lot.append({"p":p,"v":Vector2.ZERO,"coat":coat,"facing":1,"alarm":0.0,"urge":0.0,"home":false,
-		"worked":false,"stride":0.0,"seen":false,"drop":true,"lag":4.0,"trail":[],"slot":slot})
+		"worked":false,"stride":0.0,"seen":false,"drop":true,"lag":4.0,"trail":[],"slot":slot,"beast":Nerves.calm()})
 
 func qualified():
 	var n = 0
@@ -149,6 +156,51 @@ func call_hand(pos):
 		assist_used += 1
 	return helped >= 0
 
+# The hand works every loose animal in sight around the one you sent them to.
+func bunch():
+	if helped < 0: return []
+	var out = [helped]
+	for i in lot.size():
+		var a = lot[i]
+		if i != helped and a.seen and not a.home and a.p.distance_to(lot[helped].p) < 230: out.append(i)
+	return out
+
+# Everyone on horseback near the herd.
+func riders(pos,speed):
+	var out = [Nerves.rider(pos,speed),Nerves.hand(helper)]
+	if column:
+		if partner != 3: out.append(Nerves.hand(column.place(Column.POINT)))
+		if partner != 1: out.append(Nerves.hand(column.place(Column.FLANK)))
+	return out
+
+# Herd cattle and returned strays answer to every rider.
+func jostle(dt,around):
+	var spooked = false
+	if column: spooked = column.tick(dt,around)
+	else:
+		if beds.is_empty():
+			for q in MAIN:
+				beds.append(Nerves.calm())
+				bed_spots.append(q)
+		for i in MAIN.size():
+			if Nerves.feel(beds[i],MAIN[i],around,dt,i*1.7): spooked = true
+			bed_spots[i] = MAIN[i]+beds[i].o
+		if spooked: Nerves.spread(beds,bed_spots)
+	for i in lot.size():
+		var a = lot[i]
+		if not a.home: continue
+		if column: a.spot = column.place(a.slot)
+		var step = a.base.move_toward(a.spot,dt*62)
+		if absf(step.x-a.base.x)>0.1:a.facing=sign(step.x-a.base.x)
+		a.stride += a.base.distance_to(step)
+		a.base = step
+		if Nerves.feel(a.beast,a.base,around,dt,i*2.3+0.8): spooked = true
+		a.p = a.base+a.beast.o
+	ruffled = maxf(0,ruffled-dt)
+	if spooked and ruffled == 0:
+		ruffled = 5.0
+		scares += 1
+
 func gait(dt,want):
 	if winded and stamina > 35: winded = false
 	if want and not winded:
@@ -164,7 +216,8 @@ static func bound(p,_old):
 	return p.clamp(AREA.position,AREA.end)
 
 func herd_spots():
-	return column.spots() if column else MAIN
+	if column: return column.spots()
+	return bed_spots if not bed_spots.is_empty() else MAIN
 
 # Where a stray should be pushed right now: the closest animal in the herd.
 func goal(p):
@@ -172,8 +225,8 @@ func goal(p):
 
 func closest_grazer(p):
 	if column: return column.nearest(p)
-	var best = MAIN[0]
-	for q in MAIN:
+	var best = herd_spots()[0]
+	for q in herd_spots():
 		if p.distance_squared_to(q) < p.distance_squared_to(best):
 			best = q
 	return best
@@ -184,6 +237,7 @@ func settle(a):
 		for other in lot:
 			if other.home: taken.append(other.slot)
 		a.home = true
+		a.base = a.p
 		a.slot = column.open_slot(a.p,taken)
 		a.spot = column.place(a.slot)
 		a.v = Vector2.ZERO
@@ -202,30 +256,29 @@ func settle(a):
 			spot = q
 			best = distance
 	a.home = true
+	a.base = a.p
 	a.spot = spot
 	a.v = Vector2.ZERO
 
 func tick(dt,pos,speed):
 	elapsed += dt
-	if column:
-		column.tick(dt)
-		if column.walking() and not falls.is_empty() and elapsed >= falls[0]:
-			falls.pop_front()
-			fall_out()
+	var around = riders(pos,speed)
+	jostle(dt,around)
+	if column and column.walking() and not falls.is_empty() and elapsed >= falls[0]:
+		falls.pop_front()
+		fall_out()
 	var dest = column.place(Vector2(Column.LENGTH+70,46)) if column else Vector2(440,308)
+	var gang = bunch()
 	if helped>=0:
-		var b = lot[helped]
-		dest = b.p - b.p.direction_to(goal(b.p))*52
-	helper = helper.move_toward(dest,dt*109)
+		# Ride behind whoever is hanging back the most, so the whole bunch moves.
+		var rear = lot[helped]
+		for i in gang:
+			if lot[i].p.distance_to(goal(lot[i].p)) > rear.p.distance_to(goal(rear.p)): rear = lot[i]
+		dest = rear.p - rear.p.direction_to(goal(rear.p))*52
+	helper = helper.move_toward(dest,dt*(125 if helped>=0 else 109))
 	for i in lot.size():
 		var a = lot[i]
-		if a.home:
-			if column: a.spot = column.place(a.slot)
-			var step = a.p.move_toward(a.spot,dt*52)
-			if absf(step.x-a.p.x)>0.1:a.facing=sign(step.x-a.p.x)
-			a.stride += a.p.distance_to(step)
-			a.p = step
-			continue
+		if a.home: continue
 		var away = a.p-pos
 		var dist = away.length()
 		if not a.seen:
@@ -235,7 +288,7 @@ func tick(dt,pos,speed):
 		var vec = away.normalized()
 		var neighbor = closest_grazer(a.p)
 		var aim = a.p.direction_to(neighbor)
-		var aid = helped==i and helper.distance_to(a.p)<76
+		var aid = i in gang and helper.distance_to(a.p)<150
 		if dist < 71 and speed > 1 and aim.dot(vec) > 0.2: a.worked = true
 		if power > 0.08 and speed>1 or aid: a.urge = 1.6
 		else: a.urge = maxf(0,a.urge-dt)
@@ -261,6 +314,11 @@ func tick(dt,pos,speed):
 		if gap<144 and a.alarm<0.65 and willing:
 			var pull = clampf((160-gap)/96,0.24,0.95)
 			steer = steer.lerp(a.p.direction_to(neighbor)*78,pull)
+		# Loose stock gives other riders room too.
+		if not aid:
+			for k in range(1,around.size()):
+				var berth = a.p-around[k].p
+				if berth.length()<around[k].reach: steer += berth.normalized()*(1-berth.length()/around[k].reach)*70
 		# Short-range separation. A moving neighbor draws strays along gently.
 		for other in lot:
 			if not other.seen or other.home or other==a: continue
@@ -284,4 +342,8 @@ func tick(dt,pos,speed):
 		if abs(a.v.x)>6: a.facing = sign(a.v.x)
 		if a.p.distance_squared_to(neighbor) <= 60*60 and willing:
 			settle(a)
-			if helped==i: helped=-1
+			if helped==i:
+				# Stay with the job until the bunch is in.
+				helped = -1
+				for k in gang:
+					if not lot[k].home and (helped<0 or helper.distance_to(lot[k].p)<helper.distance_to(lot[helped].p)): helped = k

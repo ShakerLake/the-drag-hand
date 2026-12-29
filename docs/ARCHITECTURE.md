@@ -27,3 +27,6 @@ record.gd adds deeds, signs, deal, string, owed, vela, suspicion and dawn, all w
 
 ## Dropouts
 A dropout is a lot entry with drop set, moved out of the column so the head count stays true. in_pen(), total() and qualified() ignore dropouts. Use dropped() and brought_up() for them. nearest() and call_hand() treat them like any spotted steer.
+
+## Nerves
+nerves.gd moves an animal off its place and back again. column.gd keeps one record per walking animal, herd.gd one per bedded animal and one per returned stray. herd.jostle() runs them all from one list of riders. Working hands count as quiet riders. herd.bunch() lists the strays a called hand is working. Do not hide unseen cattle when drawing. Leave out their markers instead.

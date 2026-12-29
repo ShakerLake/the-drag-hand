@@ -95,3 +95,12 @@ Owner Claude • claude/graphics-pass, stacked on claude/dropouts • requested 
 - The riding hint leaves the screen after 24 seconds. Fourteen suites pass, including the new scenery suite.
 - Painting the range fell from about 198 ms to 35 ms here. Frame cost is no higher than before in software rendering. Needs a real phone check, night scenes above all.
 - Art changes are additive. The first 15 character rows are untouched. No save changes.
+
+## 29 December 2026 • Living herd
+Owner Claude • claude/smooth-sightings from main e406800 • from Chuck's playtest of the M4 build • **source only, not packaged or live**
+
+- **No more popping in.** Cattle were hidden until 280 px away, inside a screen that shows 320 each way. They are now always drawn and ride into view from the edge. Being seen still decides markers, the chart and herding. Hoofprints sharpen as you approach and scenery fades smoothly.
+- **Faster herd.** Opening ride 13 to 21 px a second, roundup 9 to 15, day two 6 to 10, with quicker steps. The trail is longer, so the opening herd walks for about two minutes before the river.
+- **Every animal reacts to every rider.** A walk parts the herd. A gallop makes it skitter, fear spreads to neighbors, and it counts as a bolt once every five seconds at most. They settle again. Same rules on night watch, in the chase and for returned strays.
+- **Call works the whole bunch.** The rider drives every spotted stray within 230 px of the one you point at, then returns to the tail.
+- Fourteen suites pass. Saves unchanged. Next: Chuck to feel the pace, and a phone check with the whole herd skittering.

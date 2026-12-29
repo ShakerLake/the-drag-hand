@@ -4,6 +4,8 @@ const FieldMap=preload("res://src/field_map.gd")
 const Loyalty=preload("res://src/loyalty.gd")
 const Rustle=preload("res://src/rustle.gd")
 var rustle=Rustle.new()
+# Sprite strides per pixel walked. High enough that the herd visibly steps along.
+const GAIT=2.4
 var chart=FieldMap.new()
 var friend=0
 var range_layout=0
@@ -350,7 +352,7 @@ func interact():
 	if cattle():
 		if herd.call_hand(player):
 			cue("call")
-			say(NAMES[partner-1]+(" leaves the tail to fetch it. Nobody’s watching the back." if herd.column and herd.column.walking() else " is bringing up the rear."),2.8)
+			say(NAMES[partner-1]+((" leaves the tail for all %d. Nobody’s watching the back."%herd.bunch().size() if herd.bunch().size()>1 else " leaves the tail to fetch it. Nobody’s watching the back.") if herd.column and herd.column.walking() else " is bringing up the rear."),2.8)
 		elif herd.helped>=0:say("Your partner is already riding.",1.6)
 		else:say("Find a stray first. Tap the map to see landmarks.",3)
 	elif phase in Rustle.RIDES:rustle.interact(self)
@@ -411,6 +413,7 @@ func _physics_process(dt):
 	puffs(dt)
 	camera=camera.lerp(cam_goal(),1-exp(-dt*7))
 	if phase=="chase":
+		herd.jostle(dt,[Herd.Nerves.rider(player,actual),Herd.Nerves.rider(outlaw,120)])
 		var lead=maxf(0,age-1.5)
 		if not caught and lead>0 and rest==0:
 			outlaw.x=637-lead*86
@@ -439,6 +442,7 @@ func _physics_process(dt):
 	var fallen=herd.dropped()
 	var raised=herd.brought_up()
 	var walking=herd.column!=null and herd.column.walking()
+	herd.partner=partner
 	herd.tick(dt,player,actual)
 	if herd.dropped()>fallen:
 		# Your partner rides the tail and calls it out, unless you sent them off.
@@ -560,22 +564,25 @@ func draw_world():
 		var line=herd.column
 		for i in line.cattle.size():
 			var slot=line.cattle[i]
-			actors.append([line.points[i],line.coats[i],line.front*1.4+i*23,line.heading(slot.x) if line.walking() else (Vector2.LEFT if i%3==1 else Vector2.RIGHT)])
+			actors.append([line.points[i],line.coats[i],line.front*GAIT+i*23+line.beasts[i].step*1.4,Herd.Nerves.face(line.beasts[i],line.heading(slot.x) if line.walking() else (Vector2.LEFT if i%3==1 else Vector2.RIGHT))])
 		# Tom rides point and Kit rides flank, unless either is your partner today.
-		if partner!=3:actors.append([line.place(Vector2(-66,8)),7,line.front*1.4,line.heading(0)])
-		if partner!=1:actors.append([line.place(Vector2(190,96)),5,line.front*1.4,line.heading(190)])
+		if partner!=3:actors.append([line.place(line.POINT),7,line.front*GAIT,line.heading(0)])
+		if partner!=1:actors.append([line.place(line.FLANK),5,line.front*GAIT,line.heading(190)])
 	else:
-		for i in Herd.MAIN.size():
-			actors.append([Herd.MAIN[i],i%3,0,Vector2.LEFT if i%2==1 else Vector2.RIGHT])
+		var beds=herd.herd_spots()
+		for i in beds.size():
+			var b=herd.beds[i] if i<herd.beds.size() else Herd.Nerves.calm()
+			actors.append([beds[i],i%3,b.step*1.4,Herd.Nerves.face(b,Vector2.LEFT if i%2==1 else Vector2.RIGHT)])
 
 	if cattle():
+		# Every animal is drawn wherever it stands, so it rides into view from the screen edge.
+		# Being seen only decides markers, the chart and herding.
 		for a in herd.lot:
-			if not a.seen:continue
 			var walking_on=a.home and herd.column and herd.column.walking()
-			actors.append([a.p,a.coat,a.stride,herd.column.heading(a.slot.x) if walking_on else Vector2(a.facing,0) if a.home or a.v.length()<6 else a.v])
+			actors.append([a.p,a.coat,(herd.column.front*GAIT+a.slot.x if walking_on else a.stride)+a.beast.step*1.4,Herd.Nerves.face(a.beast,herd.column.heading(a.slot.x) if walking_on else Vector2(a.facing,0)) if a.home else Vector2(a.facing,0) if a.v.length()<6 else a.v])
 		var hd=Vector2.LEFT if herd.helped==-1 else herd.helper.direction_to(herd.lot[herd.helped].p)
 		if herd.column and herd.helped==-1:hd=herd.column.heading(herd.Column.LENGTH)
-		actors.append([herd.helper,4+partner,age*99 if herd.helped!=-1 else herd.column.front*1.4 if herd.column else 0,hd])
+		actors.append([herd.helper,4+partner,age*99 if herd.helped!=-1 else herd.column.front*GAIT if herd.column else 0,hd])
 	if phase=="chase":
 		var gray=outlaw+Vector2(45,0)
 		if not caught:
