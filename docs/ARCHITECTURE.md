@@ -1,0 +1,11 @@
+# Integration boundaries
+main.tscn runs trail.gd, which inherits drawing helpers from canvas.gd. Trail dispatches input, advances phases and drives physics and UI. Herd handles livestock. Evening handles camp and crossing and calls back into Trail. The active dictionary s aliases run.data. Record writes version 1 to user://bell_1.json.
+
+## 2A interfaces
+- Camp request takes an activity ID, choice and current state. Validate availability, resources and remaining turns before any reward. Return a rejection or a complete change set. Commit once through the owner. Keep done and logbook aligned. Normalize alternate outcomes to one activity ID.
+- Watch rules take a read-only snapshot and return eligible helpers, reasons and modifiers. No scene access or file writes. watch_rules.gd returns the plan, offer and breakfast recap. Record migrates legacy meal receipts.
+- Lead owns save migration and checkpoint policy. Decode into defaults, validate, then swap. Preserve known good data on write failure. Practice never touches the story file.
+- UI receives labels and action IDs. Keep gameplay independent of input device. The hosted mobile sizing wrapper is separate. Preserve Fit and Larger on web updates.
+
+## 2B
+sky.gd derives camp time from completed activities. The save stores early or late rain and lamp in the activity ledger. The forecast persists through scene restarts. The hunt restarts at the first print. Trail applies spotting distance and herd response at midnight. Watch rules handle the companion recap.

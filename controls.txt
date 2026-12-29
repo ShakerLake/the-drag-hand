@@ -1,0 +1,19 @@
+THE DRAG HAND  /  MILESTONE 1
+The Eighth Stray
+
+Extract the whole folder. On Windows keep the .exe and .pck together.
+On Linux set executable permission on TheDragHand.x86_64 before launch.
+
+Move with WASD or arrows. Hold Shift to gallop. E or Space acts.
+Choose with Enter, click, or number keys. P pauses. M toggles audio.
+Controller: left stick, RT to gallop, A to act, D-pad to select, Start to pause.
+
+Ride into the ring behind a steer. Guide it east to the grazing cattle marked green on the map.
+Work two yourself without emptying the mare's bar to earn Flank.
+Call a hand to recover a stray. At camp, walk up to someone or the fire.
+Continue restarts the last story scene. The roundup is a bonus challenge.
+
+PECAN HOLLOW  /  1C
+Visit camp on the title screen to practice without changing story progress.
+Tap names or walk up and use E. J opens your journal. Spend up to four turns.
+Visit the fire or journal to begin watch. Try Cross the Medina after breakfast.

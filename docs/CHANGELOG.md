@@ -1,0 +1,14 @@
+# 2B • Last light
+Added saved forecasts, hourly camp turns, dusk, rain, lantern duty, wet tracking, a fleeing rabbit and weather-sensitive night watch. The original 2A source is the rollback point.
+
+Eight Godot 4.8 suites passed. The browser preview showed the camp forecast, lantern receipt and rainy watch. Physical iPhone testing remains open.
+
+# 2A • Back to the herd
+Open pasture and nearby cattle replace the flag gate on drive, watch and roundup. Validated camp actions, backup recovery and watch explanations shipped together. A missing tally now has fallback dialogue. Keep 1C as rollback.
+
+Godot 4.8 headless passed smoke, camp_guard, save_guard, herd_guard and watch_rules. Simulated ride worked three in 20 seconds. Browser preview verified the briefing and objective using the existing 4.7.2 runtime with updated scripts and pasture. Physical iPhone checks pending.
+
+# 1C • development baseline • 2026-12-20
+Adopted lead coordination, specialist boundaries, independent review and release checks. Included the v0.2 narrative reference. No gameplay or save format changes. The original 1C archive remains the rollback point.
+
+Linux headless smoke passed with Godot 4.8 stable, three worked in 19 simulated seconds and zero failures. README targets 4.7.2, which was not retested here. Initial editor import logged a profiler directory error and image warning. Fresh isolated check passed cleanly. Device and export checks pending. See BUGS for review findings.
