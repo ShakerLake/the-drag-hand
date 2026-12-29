@@ -30,6 +30,7 @@ func draw(g):
 		g.pawn(SPOTS[k],9+k,0,SPOTS[k].direction_to(SPOTS[3]))
 	g.pawn(SPOTS[7],13,0,Vector2.DOWN)
 	g.pawn(SPOTS[5],14,0,Vector2.LEFT)
+	g.pawn(Vector2(702,214),19,0,Vector2.LEFT)
 	if s.bond>0:g.star(g.screen(SPOTS[5])+Vector2(23,-18),5,g.GOLD)
 	g.pawn(SPOTS[5]+Vector2(46,-24),12,0,Vector2.LEFT)
 	g.pawn(g.player,8,g.stride,g.facing)
@@ -385,11 +386,12 @@ func menu(g,k):
 			if restock>0:o.append(["Lead with feed   •   Spend one ration","feed"])
 			g.plate(Rect2(69,7,502,343),g.INK,g.GOLD)
 			g.txt(320,32,"MEDINA FORD    /    GROUP %d OF 5    /    RATIONS %d"%[route+1,restock],13,g.GOLD,true)
-			g.box(Rect2(88,44,464,132),Color("9d9f47"))
+			g.draw_texture_rect_region(g.GRASS,Rect2(88,44,464,132),Rect2(60,40,464,132))
 			for i in 132:
 				var x=191+roundi(sin(i*.049)*19)
 				g.box(Rect2(x,44+i,246,1),Color("edc279"))
-				g.box(Rect2(x+9,44+i,228,1),Color("449492"))
+				g.box(Rect2(x+6,44+i,234,1),Color("fff3b0"))
+				for band in [[9,"79cdb3"],[17,"4caaa1"],[42,"388a90"],[84,"296680"]]:g.box(Rect2(x+band[0],44+i,246-band[0]*2,1),Color(band[1]))
 			for i in 44:
 				g.box(Rect2(241+(i*57)%149,48+fmod(i*71+g.clock*23,121),10,2),Color("87c4b0"))
 			for j in 2:

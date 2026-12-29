@@ -299,7 +299,7 @@ func card(g):
 				"“Six horses. Forty steers. I can count. Can your boss?”",
 				"He hasn’t touched his rifle. He has poured a second cup.",
 				"Up by the rocks a man sings. “Three-dollar friend!” he calls." if pike else "Up by the rocks a man sings to himself, watching you.",
-				"You can show: "+", ".join(seen.slice(0,3).map(func(k):return PROOF[k]))+("…" if seen.size()>3 else ".") if seen.size()>0 else "You have nothing to show him but your word."],options)
+				"You can show: "+", ".join(seen.slice(0,3).map(func(k):return PROOF[k]))+("…" if seen.size()>3 else ".") if seen.size()>0 else "You have nothing to show him but your word."],options,17)
 		"supper": supper(g)
 		"second":
 			var lines = [ {"terms":"You owe Julián an honest count. He kept his side.","report":"Ada has her horses. Julián has your name.","quiet":"Julián saw your hat by lantern light. He’ll remember it." if Ledger.knows(s,"Julián","horses_taken") else "Nobody saw you. Julián will still count six short.","pike":"Pike has the string. Somebody at Bell will ask."}[s.deal],
@@ -344,6 +344,7 @@ func actors(g):
 	var out = []
 	if g.phase == "string":
 		for h in horses: out.append([h.p,h.coat,h.stride,h.face])
+		for i in watchers.size(): out.append([watchers[i].p,20,g.age*45,Vector2.RIGHT.rotated(g.age*0.35+i*2+PI/2)])
 		if g.s.deal == "report": out.append([tail(g)+Vector2(46,14),7,g.stride,g.facing])
 	else:
 		for i in 6: out.append([PEN+Vector2(24+(i%3)*38,(i/3)*38-10),14 if i%2 else 12,0,Vector2.LEFT if i%2 else Vector2.RIGHT])
@@ -364,10 +365,10 @@ func ground(g):
 		g.chart.hoofprints(g,path)
 		for id in SIGNS:
 			if visible(g,SIGNS[id].at): prop(g,id,g.screen(SIGNS[id].at))
-	if visible(g,WAGON): g.draw_texture(g.WAGON,g.screen(WAGON)-Vector2(40,70))
+	if visible(g,WAGON): g.draw_texture(g.WAGON,g.screen(WAGON)-Vector2(40,70),g.shade(WAGON))
 	if visible(g,PEN) and (g.phase == "signs" or g.s.deal == "quiet"):
 		g.fire(PEN+Vector2(-64,34))
-		if g.phase == "signs": g.sprite(g.screen(PEN+Vector2(-96,30)),13,0,Vector2.LEFT,1,Color("b9d3a4"))
+		if g.phase == "signs": g.pawn(PEN+Vector2(-96,30),17,0,Vector2.LEFT)
 
 func prop(g, id, p):
 	match id:
@@ -397,13 +398,10 @@ func prop(g, id, p):
 func over(g):
 	if g.phase != "string": return
 	if g.s.deal == "quiet":
-		g.box(g.SCREEN,Color("18235092"))
-		g.draw_texture_rect(g.LIGHT,Rect2(g.screen(g.player)-Vector2(120,132),Vector2.ONE*240),false,Color(1,0.8,0.59,0.45))
 		for w in watchers:
 			var p = g.screen(w.p)
 			if not Rect2(-120,-120,880,600).has_point(p): continue
-			g.draw_texture_rect(g.LIGHT,Rect2(p-Vector2.ONE*95,Vector2.ONE*190),false)
-			g.sprite(p,13,int(g.age*5),Vector2.LEFT if cos(g.age*0.35)>0 else Vector2.RIGHT,1,Color("b9d3a4"))
+			g.box(Rect2(p.x+9,p.y-19,4,6),g.TAN)
 			g.draw_arc(p,95,0,TAU,40,Color("ffbc4b66"),1)
 	for h in horses:
 		if h.on: continue

@@ -61,7 +61,7 @@ Owner Claude • branch claude/m4-empty-saddles, stacked on claude/m3-audit-fixe
 - **To play:** Practice on the title screen, then The Empty Saddles. In the story it follows Tom's verdict. Read signs on the range, find the six horses at Three Rocks and choose: trade an honest count, fetch Ada, lead them out after dark or sell them to the singer. Then lead the string at a walk. A gallop makes the last horse balk. Supper reacts only to what each person saw or was told.
 - **Carried from day one:** the tally, the Vela mark, Nell's word, the gray mare, the $3 and the watch owed to Kit.
 - **Tested:** thirteen suites on Godot 4.7.2 headless. All four outcomes are ridden start to finish with reloads. A web export ran in desktop Chrome at 844 × 390 with simulated touch as far as the first sign and the chart.
-- **Open:** real phones, controllers, sound, human ride times and balance. Julián and the lookouts reuse the cook's sprite with a tint, and Julián has no portrait.
+- **Open:** real phones, controllers, sound, human ride times and balance. Julián and the lookouts gained their own art in the graphics pass.
 - **Saves:** still version 1. M3 saves load and can start day two. An M3 build will reject a save made during day two and may fall back to its backup, so keep a save copy before any rollback.
 - **Next owners:** Chuck to play and choose the story questions in the story PR. Astra to agree or change the evidence rule in ledger.gd before more scenes use it.
 
@@ -80,3 +80,13 @@ Owner Claude • claude/dropouts, stacked on claude/m4-empty-saddles • request
 - The ride still ends when the strays are home. Dropouts are optional and counted apart. Bring them all up and Tom trusts you more. Leave one and supper mentions it.
 - record.gd adds dropped and brought, both defaulting to 0. Older saves load.
 - Next: a phone ride. Are two in the opening ride one too many for a new player?
+
+## 28 December 2026 • Graphics pass
+Owner Claude • claude/graphics-pass, stacked on claude/dropouts • requested by Chuck • **source only, not packaged or live**
+
+- New faces: Pike, Julián, Inés, Ada and the Vela riders have their own sprites and portraits. The horse thief no longer shares Tom's. Two more cattle coats.
+- The range has seamless grass, standing trees and landmarks that riders pass behind, and the Medina along its east side where the herd halts. Scenery fades when it covers you or stock you have spotted. It never fades for a stray you have not found.
+- Night darkens the ground and brings its color back around lanterns and fires, in place of a flat film.
+- The riding hint leaves the screen after 24 seconds. Fourteen suites pass, including the new scenery suite.
+- Painting the range fell from about 198 ms to 35 ms here. Frame cost is no higher than before in software rendering. Needs a real phone check, night scenes above all.
+- Art changes are additive. The first 15 character rows are untouched. No save changes.

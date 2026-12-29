@@ -15,7 +15,10 @@ Owner Claude • claude/m3-audit-fixes • herd.gd, field_map.gd, trail.gd (thre
 Owner Claude • claude/moving-herd • column.gd, herd.gd, field_map.gd, range_land.gd, hooks in trail.gd and canvas.gd. Acceptance: tests/herd_guard and smoke, then a phone ride. Ideas next: cattle that drop out of the moving line, and changing the pace from point.
 
 # Milestone 4, first build • active
-Owner Claude • claude/m4-empty-saddles • ledger.gd, rustle.gd, record.gd, hooks in trail.gd and field_map.gd, tests. Acceptance: tests/ledger and tests/rustle, then a phone playthrough. Still to do: Julián's art and portrait, a sound for a balking horse, tuning from human play.
+Owner Claude • claude/m4-empty-saddles • ledger.gd, rustle.gd, record.gd, hooks in trail.gd and field_map.gd, tests. Acceptance: tests/ledger and tests/rustle, then a phone playthrough. Still to do: a sound for a balking horse, tuning from human play.
 
 # Dropouts • verified in source
 Owner Claude • claude/dropouts • herd.gd, column.gd, field_map.gd, record.gd, trail.gd, tests. Acceptance: tests/herd_guard and smoke, then a phone ride.
+
+# Graphics pass • verified in source
+Owner Claude • claude/graphics-pass • range_land.gd, canvas.gd, folk.png, grass.png, oaks.png, frontierart.py, small hooks. Acceptance: tests/scenery and layout, then daylight and night on a phone.
