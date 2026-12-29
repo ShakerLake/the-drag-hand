@@ -32,6 +32,8 @@ const MARGIN = Vector2(34,55)
 const STOCK_MARGIN = Vector2(104,125)
 var lot = []
 var column = null
+# Times when an animal slows and falls out of the walking line.
+var falls = []
 var helped = -1
 var helper = Vector2(657,253)
 var recovery=9.0
@@ -64,9 +66,14 @@ func setup(kind, layout=1):
 	for i in spots.size():
 		lot.append({"p":spots[i],"v":Vector2.ZERO,"coat":3 if i==2 else i%3,
 			"facing":1,"alarm":0.0,"urge":0.0,"home":false,"worked":false,
-			"stride":0.0,"seen":kind=="watch"})
+			"stride":0.0,"seen":kind=="watch","drop":false,"lag":0.0})
 
+	falls.clear()
 	if kind != "watch":
+		var chance = RandomNumberGenerator.new()
+		chance.seed = int(layout)*17+5
+		for i in (2 if kind == "drive" else 6):
+			falls.append((26.0+i*46 if kind == "drive" else 30.0+i*34)+chance.randf_range(0,10))
 		for i in lot.size():
 			lot[i].trail = lay_trail(lot[i].p, int(layout)*31+i)
 
@@ -93,16 +100,37 @@ func bound_rider(pos):
 	if mode == "watch": return bound(pos,pos)
 	return pos.clamp(MARGIN, MAP_SIZE-MARGIN)
 
+# Strays decide when the ride is over. Dropouts are counted on their own.
 func in_pen():
 	var n = 0
 	for a in lot:
-		if a.home: n += 1
+		if a.home and not a.drop: n += 1
 	return n
+
+func total():
+	return lot.filter(func(a):return not a.drop).size()
+
+func dropped():
+	return lot.filter(func(a):return a.drop).size()
+
+func brought_up():
+	return lot.filter(func(a):return a.drop and a.home).size()
+
+# Someone from the back of the line stops keeping up. No marker and no chart dot
+# until a rider is close enough to see it.
+func fall_out():
+	var i = column.cattle.size()-1-(dropped()*3)%6
+	var slot = column.cattle[i]
+	var p = column.points[i]
+	var coat = column.coats[i]
+	column.remove(i)
+	lot.append({"p":p,"v":Vector2.ZERO,"coat":coat,"facing":1,"alarm":0.0,"urge":0.0,"home":false,
+		"worked":false,"stride":0.0,"seen":false,"drop":true,"lag":4.0,"trail":[],"slot":slot})
 
 func qualified():
 	var n = 0
 	for a in lot:
-		if a.home and a.worked: n += 1
+		if a.home and a.worked and not a.drop: n += 1
 	return n >= 2 and not tired
 
 func nearest(pos):
@@ -179,7 +207,11 @@ func settle(a):
 
 func tick(dt,pos,speed):
 	elapsed += dt
-	if column: column.tick(dt)
+	if column:
+		column.tick(dt)
+		if column.walking() and not falls.is_empty() and elapsed >= falls[0]:
+			falls.pop_front()
+			fall_out()
 	var dest = column.place(Vector2(Column.LENGTH+70,46)) if column else Vector2(440,308)
 	if helped>=0:
 		var b = lot[helped]
@@ -221,7 +253,12 @@ func tick(dt,pos,speed):
 				steer = (vec+Vector2(0,0.55 if i%2 else -0.55)).normalized()*144
 		# When they recognize the bunch, let the rider fall back.
 		var gap = a.p.distance_to(neighbor)
-		if gap<144 and a.alarm<0.65:
+		# A tired one will not rejoin by itself. Someone has to push it.
+		var willing = not a.drop or a.worked or aid
+		if a.lag>0:
+			a.lag -= dt
+			if a.urge==0: steer = a.p.direction_to(neighbor)*5
+		if gap<144 and a.alarm<0.65 and willing:
 			var pull = clampf((160-gap)/96,0.24,0.95)
 			steer = steer.lerp(a.p.direction_to(neighbor)*78,pull)
 		# Short-range separation. A moving neighbor draws strays along gently.
@@ -245,6 +282,6 @@ func tick(dt,pos,speed):
 			a.p = a.p.clamp(STOCK_MARGIN, MAP_SIZE-STOCK_MARGIN)
 		a.stride += a.v.length()*dt
 		if abs(a.v.x)>6: a.facing = sign(a.v.x)
-		if a.p.distance_squared_to(neighbor) <= 60*60:
+		if a.p.distance_squared_to(neighbor) <= 60*60 and willing:
 			settle(a)
 			if helped==i: helped=-1

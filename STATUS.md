@@ -71,3 +71,12 @@ Owner Claude • claude/m4-empty-saddles, now stacked on claude/moving-herd • 
 - The day two herd walks as well. Lead the horses to its tail, wherever that has got to.
 - Chuck approved three story points: Kit cut the fence, Juniper is one of Ruth's mares and Pike is the night rider. This build plants Pike's singing on the first watch and Juniper's left ear in camp. It still does not say who cut the wire.
 - Thirteen suites pass. Phone check still open.
+
+## 28 December 2026 • Dropouts
+Owner Claude • claude/dropouts, stacked on claude/m4-empty-saddles • requested by Chuck • **source only, not packaged or live**
+
+- While the herd walks, a tired animal from the back now and then slows and falls out: two on the opening ride, up to six in the roundup. It stays where it stopped and needs a push to rejoin.
+- Your partner rides the tail and calls it out. Send them after a stray with Call and nobody is watching. A dropout nobody saw has no marker and no chart dot until you ride within sight.
+- The ride still ends when the strays are home. Dropouts are optional and counted apart. Bring them all up and Tom trusts you more. Leave one and supper mentions it.
+- record.gd adds dropped and brought, both defaulting to 0. Older saves load.
+- Next: a phone ride. Are two in the opening ride one too many for a new player?

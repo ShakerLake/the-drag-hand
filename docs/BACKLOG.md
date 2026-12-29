@@ -16,3 +16,6 @@ Owner Claude • claude/moving-herd • column.gd, herd.gd, field_map.gd, range_
 
 # Milestone 4, first build • active
 Owner Claude • claude/m4-empty-saddles • ledger.gd, rustle.gd, record.gd, hooks in trail.gd and field_map.gd, tests. Acceptance: tests/ledger and tests/rustle, then a phone playthrough. Still to do: Julián's art and portrait, a sound for a balking horse, tuning from human play.
+
+# Dropouts • verified in source
+Owner Claude • claude/dropouts • herd.gd, column.gd, field_map.gd, record.gd, trail.gd, tests. Acceptance: tests/herd_guard and smoke, then a phone ride.

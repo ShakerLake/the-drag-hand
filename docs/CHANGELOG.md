@@ -26,3 +26,6 @@ The herd moves down the trail while you gather strays, on the opening ride and t
 
 # Unreleased • Milestone 4, first build
 Day two, The Empty Saddles. Signs to read, a parley with four outcomes and no fight, horses that follow you, lookouts after dark and a supper that knows only what it saw. The watch owed to Kit is now collected. Visit camp became Practice, with both scenes.
+
+# Unreleased • Dropouts
+Cattle fall out at the back of the walking herd. Your partner warns you unless you sent them away. Tom counts what came back.
