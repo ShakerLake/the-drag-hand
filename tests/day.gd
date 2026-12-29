@@ -50,6 +50,14 @@ func play_day(weather, choice):
 		if g.herd.helped < 0 and g.herd.in_pen() < g.herd.lot.size():
 			g.interact()
 		g._physics_process(1.0/60.0)
+	# A wet watch ends in a stampede. Clear nights go straight on.
+	check((g.phase == "stampede") == (weather == "late"), "storm only on a wet night")
+	if g.phase == "stampede":
+		reload_at("stampede")
+		g.storm.finish(g,choice != "stew")
+		for tick in 200:
+			if g.phase == "stampede": g._physics_process(1.0/60.0)
+		check(g.s.stampede == ("ran" if choice == "stew" else "turned"), "outcome")
 	check(g.phase == "incident" and g.s.watch_calls > 0, "watch complete")
 	if g.phase != "incident": return
 	check(g.trusted() == friend, "volunteer")

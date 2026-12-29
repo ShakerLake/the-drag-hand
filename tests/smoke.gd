@@ -76,6 +76,9 @@ func run():
 	var loaded=Record.new()
 	check(loaded.resume() and loaded.data.phase=="watch" and loaded.data.tally=="cuff","reload")
 	finish_with_hand()
+	if g.phase=="stampede":
+		g.storm.finish(g,true)
+		step(200)
 	check(g.phase=="incident" and g.trusted(),"trusted partner")
 	g.choose("send")
 	check(g.s.mare=="rescued","deputy")
@@ -120,6 +123,10 @@ func run():
 	g.boost_id=1
 	for i in 460:
 		g.stick_pos=g.player.direction_to(g.herd.lot[0].p)
+		step(1)
+	# Cutting one off gives stamina back, so ride on in the open until she is spent.
+	for i in 900:
+		g.stick_pos=Vector2.RIGHT if i/200%2 else Vector2.LEFT
 		step(1)
 	check(g.herd.tired and g.herd.scares>0,"fatigue & bolts")
 	g.choose("title")

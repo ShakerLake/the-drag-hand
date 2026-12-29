@@ -335,8 +335,8 @@ func supper(g):
 
 func menu(g, key):
 	match key:
-		"extras": g.card("Around the outfit","BELL OUTFIT",["Extra rides and the crew’s memories of you."],[["Cross the Medina   •   Bonus","river_info"],["Crew memories","crew_memory"],["Back","cancel"]])
-		"practice": g.card("Practice rides","YOUR STORY SAVE IS SAFE",["Try either scene with a sample rider. Nothing is saved."],[["Pecan Hollow   •   An evening in camp","preview"],["The Empty Saddles   •   Day two","preview_two"],["Back","cancel"]])
+		"extras": g.card("Around the outfit","BELL OUTFIT",["Extra rides and the crew’s memories of you."],[["Turn a stampede   •   Night ride","storm"],["Cross the Medina   •   Bonus","river_info"],["Crew memories","crew_memory"],["Back","cancel"]])
+		"practice": g.card("Practice rides","YOUR STORY SAVE IS SAFE",["Try any scene with a sample rider. Nothing is saved."],[["The Stampede   •   A night ride","practice_storm"],["Pecan Hollow   •   An evening in camp","preview"],["The Empty Saddles   •   Day two","preview_two"],["Back","cancel"]])
 		_: return false
 	return true
 

@@ -42,6 +42,11 @@ var ruffled = 0.0
 # Roundup only. Half a second of hard riding inside the herd shakes one animal loose.
 const SHAKE = 0.5
 const SHAKE_LIMIT = 4
+const BOLT = 2.6
+const CUT_BONUS = 18
+# Bolting stock you headed off at a gallop.
+var cuts = 0
+var drain = 14.0
 var pounding = 0.0
 var shaken = 0
 var shake_rest = 0.0
@@ -79,7 +84,7 @@ func setup(kind, layout=1):
 	for i in spots.size():
 		lot.append({"p":spots[i],"v":Vector2.ZERO,"coat":3 if i==2 else i%3,
 			"facing":1,"alarm":0.0,"urge":0.0,"home":false,"worked":false,
-			"stride":0.0,"seen":kind=="watch","drop":false,"loose":false,"flee":Vector2.ZERO,"lag":0.0,"beast":Nerves.calm()})
+			"stride":0.0,"seen":kind=="watch","drop":false,"loose":false,"flee":Vector2.ZERO,"lag":0.0,"turned":0.0,"beast":Nerves.calm()})
 
 	falls.clear()
 	if kind != "watch":
@@ -138,7 +143,7 @@ func fall_out():
 	var coat = column.coats[i]
 	column.remove(i)
 	lot.append({"p":p,"v":Vector2.ZERO,"coat":coat,"facing":1,"alarm":0.0,"urge":0.0,"home":false,
-		"worked":false,"stride":0.0,"seen":false,"drop":true,"loose":false,"flee":Vector2.ZERO,"lag":4.0,"trail":[],"slot":slot,"beast":Nerves.calm()})
+		"worked":false,"stride":0.0,"seen":false,"drop":true,"loose":false,"flee":Vector2.ZERO,"lag":4.0,"turned":0.0,"trail":[],"slot":slot,"beast":Nerves.calm()})
 
 # Count time spent galloping among the cattle. Brushing past the edge is forgiven.
 func pound(dt,pos,speed):
@@ -165,8 +170,8 @@ func shake_loose(i,pos):
 	var out = (side if (p-pos).dot(side) >= 0 else -side)
 	var coat = column.coats[i]
 	column.remove(i)
-	lot.append({"p":p,"v":out*90,"coat":coat,"facing":1,"alarm":2.4,"urge":2.6,"home":false,
-		"worked":false,"stride":0.0,"seen":true,"drop":false,"loose":true,"flee":out,"lag":0.0,"trail":[],"slot":Vector2.ZERO,"beast":Nerves.calm()})
+	lot.append({"p":p,"v":out*90,"coat":coat,"facing":1,"alarm":BOLT,"urge":2.6,"home":false,
+		"worked":false,"stride":0.0,"seen":true,"drop":false,"loose":true,"flee":out,"lag":0.0,"turned":0.0,"trail":[],"slot":Vector2.ZERO,"beast":Nerves.calm()})
 
 func qualified():
 	var n = 0
@@ -238,7 +243,7 @@ func jostle(dt,around):
 func gait(dt,want):
 	if winded and stamina > 35: winded = false
 	if want and not winded:
-		stamina = maxf(0,stamina-14*dt)
+		stamina = maxf(0,stamina-drain*dt)
 		if stamina == 0:
 			tired = true
 			winded = true
@@ -327,9 +332,17 @@ func tick(dt,pos,speed):
 		if dist < 71 and speed > 1 and aim.dot(vec) > 0.2 and not (a.loose and a.alarm > 0): a.worked = true
 		if power > 0.08 and speed>1 or aid: a.urge = 1.6
 		else: a.urge = maxf(0,a.urge-dt)
-		if dist<bolt_range and speed>115 and a.alarm<=0:
-			a.alarm = 1.65
+		if dist<bolt_range and speed>115 and a.alarm<=0 and a.turned<=0:
+			a.alarm = BOLT
+			a.flee = (vec+Vector2(0,0.4 if i%2 else -0.4)).normalized()
 			scares+=1
+		# Gallop up level with a runaway's shoulder and it swings back for home.
+		elif a.alarm>0.3 and a.alarm<BOLT-0.6 and speed>Nerves.HOT and dist<84 and a.flee.dot(vec)<-0.15:
+			a.alarm = 0.0
+			a.turned = 1.6
+			a.worked = true
+			cuts += 1
+			stamina = minf(100,stamina+CUT_BONUS)
 		a.alarm = maxf(0,a.alarm-dt)
 		var steer = Vector2.ZERO
 		if a.urge>0:
@@ -338,8 +351,11 @@ func tick(dt,pos,speed):
 				steer += (vec*0.78+aim*0.22)*power*66
 			if aid: steer = aim*86
 			if a.alarm>0.65 and not aid:
-				steer = (vec+Vector2(0,0.55 if i%2 else -0.55)).normalized()*144
-				if a.loose and not a.worked: steer = a.flee*150
+				# It runs one way and tires, so a fast rider can get round it.
+				steer = a.flee*(108+19*a.alarm)
+		if a.turned>0:
+			a.turned = maxf(0,a.turned-dt)
+			steer = aim*118
 		# When they recognize the bunch, let the rider fall back.
 		var gap = a.p.distance_to(neighbor)
 		# A tired one will not rejoin by itself. Someone has to push it.

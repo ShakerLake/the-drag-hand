@@ -152,6 +152,27 @@ func _initialize():
 	check(brush.shaken==0,"a short burst is forgiven")
 	for t in 60*90:brush.tick(1.0/60,brush.column.place(Vector2(200+sin(t/75.0)*190,0)),157)
 	check(brush.shaken==Herd.SHAKE_LIMIT,"never more than four")
+	# A bolter can be headed off. Standing still or trailing out of reach does not do it.
+	for race in [true,false]:
+		var h=Herd.new()
+		h.setup("drive",4)
+		h.falls.clear()
+		var a=h.lot[2]
+		a.seen=true
+		var p=a.p+Vector2(30,10)
+		h.stamina=50
+		h.tick(1.0/60,p,157)
+		check(a.alarm>0 and h.scares==1,"gallop bolts it")
+		for t in 150:
+			if h.cuts>0:break
+			if race:p+=p.direction_to(a.p+a.flee*40+a.flee.orthogonal()*34)*157/60
+			h.tick(1.0/60,p,157 if race else 0)
+		check(h.cuts==(1 if race else 0) and (a.worked or not race),"race to its shoulder")
+		if not race:continue
+		check(h.stamina>50 and a.alarm==0,"second wind")
+		var gap=a.p.distance_to(h.goal(a.p))
+		for t in 60:h.tick(1.0/60,p,157)
+		check(a.p.distance_to(h.goal(a.p))<gap-30 and h.scares==1,"it swings back for the herd")
 	# One call moves a whole bunch.
 	var gang=Herd.new()
 	gang.setup("roundup",5)
