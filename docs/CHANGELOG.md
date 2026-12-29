@@ -20,3 +20,6 @@ Linux headless smoke passed with Godot 4.8 stable, three worked in 19 simulated 
 
 # Unreleased • M3 fixes
 The hand you call rides to the steer beside you. Hoofprints stay on the ground and bend toward an area instead of pointing at the steer. Restart keeps the roundup map. The test runner fails on script errors. See AUDIT_M3.
+
+# Unreleased • Milestone 4, first build
+Day two, The Empty Saddles. Signs to read, a parley with four outcomes and no fight, horses that follow you, lookouts after dark and a supper that knows only what it saw. The watch owed to Kit is now collected. Visit camp became Practice, with both scenes.

@@ -16,3 +16,6 @@ The runner adds search and loyalty. Check the opening ride and twelve-head round
 
 ## M3 fixes • eleven suites
 The runner adds layout. It draws every card and menu and fails on text outside its card. The runner itself now fails on any script error and stops a suite after 180 seconds.
+
+## M4 first build
+The runner adds ledger and rustle. Run a few with `SUITES="ledger rustle" bash tools/check.sh`. By hand: ride day two four ways, gallop once on purpose and win the horse back, get seen by a lookout, reload at the parley and at supper, then compare supper after a kept, broken and repaired promise.

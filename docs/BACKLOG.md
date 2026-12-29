@@ -10,3 +10,6 @@ No active assignment recorded at M3 handoff. Before starting, add owner, branch,
 
 # M3 fixes • verified in source
 Owner Claude • claude/m3-audit-fixes • herd.gd, field_map.gd, trail.gd (three small hooks), evening.gd (ford guard), check.sh, tests. Acceptance: tests/herd_guard, search, smoke and layout. Phone check pending.
+
+# Milestone 4, first build • active
+Owner Claude • claude/m4-empty-saddles • ledger.gd, rustle.gd, record.gd, hooks in trail.gd and field_map.gd, tests. Acceptance: tests/ledger and tests/rustle, then a phone playthrough. Still to do: Julián's art and portrait, a sound for a balking horse, tuning from human play.

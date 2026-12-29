@@ -14,3 +14,10 @@ sky.gd derives camp time from completed activities. The save stores early or lat
 Keep herd.gd SEARCH and range_land.gd NAMES in the same order. The drive uses the first three districts with seeded offsets up to 70 pixels per axis. The roundup rerolls all twelve. Sight is 280 pixels. field_map.gd draws the chart. Watch uses separate smaller bounds.
 
 record.gd defaults missing v1 fields for layout, promise, verdict and cinch. Continue restores a scene and its layout. Live positions and chart exploration reset. loyalty.gd selects roundup volunteers separately from watch_rules.gd. Keep practice and bonus runs isolated from story writes.
+
+## M4 • day two
+ledger.gd holds deeds: act, saw, told, proof. One entry per act. Reactions must ask knows(). It has no scene access. first_day() converts M3 answers when day two starts.
+
+rustle.gd owns phases empty, signs, parley, string, supper and second. Trail keeps only hooks for movement, actors, HUD and cards. settle() is the single commit for a ride. Signs save as they are read. Horses restart with the scene.
+
+record.gd adds deeds, signs, deal, string, owed, vela, suspicion and dawn, all with defaults. dawn keeps trust and money from the morning so day two can be ridden again without stacking rewards.
