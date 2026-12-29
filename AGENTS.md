@@ -7,7 +7,7 @@ Chuck directs the experience and sets priorities. The lead coordinates each deve
 2. Pick the smallest playable outcome. Issue each specialist a ticket with owned paths, inputs, expected outputs, forbidden edits and an observable test. Record active owners in the backlog. Use subagents for independent work and independent review. One writer per file. Roles can rotate.
 3. Agree on interfaces in docs/ARCHITECTURE.md before parallel edits. If a shared edit is needed, send a proposed change to its owner. Keep generators and generated assets together. Avoid unrelated formatting.
 4. Return changed paths, behavior, test evidence, remaining risks and integration needs. Lead reviews diffs, merges dependencies first and reruns tests. QA verifies outcomes independently. Mark each ticket planned, active, blocked or verified with evidence.
-5. Update bugs, changelog and next assignment. Archive a versioned source checkpoint and keep the prior playable build for rollback. Only the lead packages releases. Preserve private access and save origin. No automatic publishing for planning work.
+5. Update bugs, changelog and next assignment. Archive a versioned source checkpoint and keep the prior playable build for rollback. Only the lead packages releases. Since 29 December 2026 Claude may merge its own PRs into main after checks pass. See STATUS.md. Preserve private access and save origin. No automatic publishing for planning work.
 
 ## Ownership
 | Role | Responsibility | Write boundary |

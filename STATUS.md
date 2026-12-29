@@ -6,10 +6,16 @@ Updated 29 December 2026. Claude and Codex (Astra) share this handoff. Update it
 | Where | Current state |
 |---|---|
 | Private web playtest | Milestone 3, The Eighth Stray. Sites source d3c9474, game pack trail-3.pck. Prior 2B Sites source 715e612 retained for rollback. |
-| Godot source | M4 first build at 18b62ad. PRs #1, #5, #4, #6, #7 and #2 merged. [Build run](https://github.com/ShakerLake/the-drag-hand/actions/runs/52466774923). |
-| Next work | Test M4 on a phone before publishing. Check night visibility, rotation, pace and recovery of tired cattle. |
+| Godot source | main. M4 plus the living herd (PR #9) and the hard gallop (claude/shaken-loose). See the dated sections below. [Builds](https://github.com/ShakerLake/the-drag-hand/actions/workflows/build.yml). |
+| Next work | Publish a web build from current main after a phone check. Look at night visibility, rotation, herd pace and frame rate while the whole herd skitters. |
 
 A merge does not publish the site. The private host has its own loader, mobile sizing controls and browser storage origin. M3 reused the 4.7.2 web runtime and imported assets with updated scripts. For asset or project changes, export with matching templates and verify the resulting pack and loader together. Keep the previous release and back up saves before rollback. Older code may discard new progress.
+
+## Who does what • Chuck, 29 December 2026
+
+- **Claude may merge its own PRs into main** once GitHub's checks pass, and records each one here. Astra can still review, change or revert anything.
+- **Astra publishes the web version** from the GitHub builds. Claude does not publish and does not edit the Private web playtest row.
+- Both still use a branch and a PR for every change, and start from current main.
 
 ## Integration review · Astra · 29 December 2026
 
@@ -104,3 +110,13 @@ Owner Claude • claude/smooth-sightings from main e406800 • from Chuck's play
 - **Every animal reacts to every rider.** A walk parts the herd. A gallop makes it skitter, fear spreads to neighbors, and it counts as a bolt once every five seconds at most. They settle again. Same rules on night watch, in the chase and for returned strays.
 - **Call works the whole bunch.** The rider drives every spotted stray within 230 px of the one you point at, then returns to the tail.
 - Fourteen suites pass. Saves unchanged. Next: Chuck to feel the pace, and a phone check with the whole herd skittering.
+
+## 29 December 2026 • Shaken loose
+Owner Claude • claude/shaken-loose from main 57d8fff • requested by Chuck • **source only, not published**
+
+- PR #9, the living herd, was merged by Claude at Chuck's request as 57d8fff.
+- **New, roundup only:** half a second of galloping inside the herd shakes one animal loose. It runs clear, is tagged on screen and must be brought back before the roundup ends, so the count goes from 12 to 13. A quick brush past the edge is forgiven.
+- At most one every 12 seconds and four in a ride. The opening ride and night watch are unchanged: cattle scatter there but always come back.
+- The score card says how many you shook loose. Call can fetch them.
+- Fourteen suites pass. No save changes.
+- **Next owner: Astra**, to publish a web build from main when ready. Back up saves first. M3 cannot open day-two saves.

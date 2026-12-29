@@ -103,6 +103,14 @@ func run():
 				for phase in ["signs","string"]:
 					g.enter(phase,false)
 					await look(g,phase)
+	g.enter("roundup",false)
+	g.herd.shake_loose(10,g.player)
+	g.herd.shaken=1
+	g.player=g.herd.lot[-1].p+Vector2(60,40)
+	g.camera=g.cam_goal()
+	await look(g,"shaken loose")
+	g.enter("score",false)
+	await look(g,"score after a hard ride")
 	for id in g.Rustle.SIGNS:
 		g.enter("signs",false)
 		g.say(g.Rustle.SIGNS[id].text)

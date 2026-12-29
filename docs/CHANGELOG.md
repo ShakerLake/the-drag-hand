@@ -35,3 +35,6 @@ Own art for Pike, Julián, Inés and Ada. Seamless grass, trees with depth, a ri
 
 # Unreleased • Living herd
 Cattle ride into view from the screen edge. The herd walks faster and reacts to every rider. A called hand brings in the whole bunch.
+
+# Unreleased • Shaken loose
+In the roundup, a hard gallop through the herd knocks an animal out of line. Bring it back to finish.

@@ -441,6 +441,7 @@ func _physics_process(dt):
 	var alarms=herd.scares
 	var fallen=herd.dropped()
 	var raised=herd.brought_up()
+	var shaken=herd.shaken
 	var walking=herd.column!=null and herd.column.walking()
 	herd.partner=partner
 	herd.tick(dt,player,actual)
@@ -462,9 +463,12 @@ func _physics_process(dt):
 	if phase=="drive" and not retrying and not s.red and player.distance_to(herd.lot[2].p)<78 and actual<98 and not herd.lot[2].home:
 		s.red=true
 		say("White ear. A V on the hide. That’s the Vela mark.",3.4)
-	if herd.scares>alarms:
+	if herd.shaken>shaken:
 		cue("low")
-		say("Easy! Ease off the gallop near the herd.",2.5)
+		say("You shook one loose! Go and bring it back.",3.5)
+	elif herd.scares>alarms:
+		cue("low")
+		say("Easy! Gallop through again and one will break away." if phase=="roundup" else "Easy! Ease off the gallop near the herd.",2.5)
 	if herd.in_pen()>before:
 		cue("gate")
 		say("Back with the herd!   "+str(herd.in_pen())+" of "+str(herd.total()),1.6)
@@ -645,6 +649,7 @@ func draw_world():
 					var behind=p-a.p.direction_to(herd.goal(a.p))*56
 					draw_arc(behind,10+bob,0,TAU,20,Color("291c2999"),3)
 					draw_arc(behind,10+bob,0,TAU,20,Color("fff6c9fa"),1)
+			if a.loose and Rect2(20,70,600,230).has_point(screen(a.p)):tag(screen(a.p)-Vector2(0,46),"Shaken loose",Color("ff9a68"))
 			if a.drop and Rect2(20,70,600,230).has_point(screen(a.p)):tag(screen(a.p)-Vector2(0,46),"Fell out",Color("ff9a68"))
 			if i==idx:point_to(a.p,GOLD)
 
@@ -813,7 +818,7 @@ func event_card():
 			card("Promoted to Flank" if s.passed else "Still riding drag","TOM PRICE    /    END OF THE FIRST MILE",[reason,stat,note+"  "+("Kit adds a cabin to the sketch." if s.kit>0 else "Kit folds up his drawing.")],
 				[["Day two   •   The empty saddles" if s.deal=="" or not Rustle.spoken(s) else "Day two record","day_two" if s.deal=="" or not Rustle.spoken(s) else "day_record"],["Open roundup   •   12 head","roundup"],["Ride the trial again" if not s.passed else "Practice the flank trial","retry"],["Bonus ride and crew memories","extras"],["Back to title","title"]],11)
 		"score":
-			card("The herd settles","OPEN ROUNDUP",["All twelve accounted for in %d seconds." % round_time,"Calls for help   %d      •      Bolts   %d" % [herd.assist_used,herd.scares],"Fell out of line   %d      •      Brought back up   %d" % [herd.dropped(),herd.brought_up()]],[["Ride again","roundup"],["Back to camp record","result"]])
+			card("The herd settles","OPEN ROUNDUP",[("All twelve accounted for in %d seconds." % round_time if herd.shaken==0 else "All twelve in, and %d you shook loose. %d seconds." % [herd.shaken,round_time]),"Calls for help   %d      •      Bolts   %d" % [herd.assist_used,herd.scares],"Fell out of line   %d      •      Brought back up   %d" % [herd.dropped(),herd.brought_up()]],[["Ride again","roundup"],["Back to camp record","result"]])
 func show_overlay():
 	if overlay=="chart":
 		chart.draw(self,true)

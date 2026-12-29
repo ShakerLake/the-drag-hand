@@ -124,6 +124,34 @@ func _initialize():
 	var stood=crowd.lot[0].p
 	for t in 20:crowd.tick(1.0/60,stood-Vector2(20,0),60)
 	check(crowd.lot[0].p.distance_to(crowd.lot[0].base)>8 and crowd.lot[0].home,"returned strays react and stay in the herd")
+	# Roundup: riding hard through the herd shakes one loose, and it has to come back.
+	for kind in ["drive","roundup"]:
+		for speed in [70,157]:
+			var h=Herd.new()
+			h.setup(kind,3)
+			h.falls.clear()
+			h.tick(1.0/60,away,0)
+			var head=h.column.cattle.size()
+			var from=h.column.points[12]-Vector2(170,0)
+			for t in int(340.0/speed*60):h.tick(1.0/60,from+Vector2(speed*t/60.0,0),speed)
+			check(h.shaken==(1 if kind=="roundup" and speed>115 else 0),"only a hard roundup gallop %s %d"%[kind,speed])
+			if h.shaken==0:continue
+			var r=h.lot[-1]
+			check(h.column.cattle.size()==head-1 and h.total()==13 and r.seen and not r.drop,"it left the line and counts")
+			for t in 60*5:h.tick(1.0/60,away,0)
+			check(not r.home and r.p.distance_to(h.goal(r.p))>90,"it gets clear and stays out")
+			for t in 60*40:
+				if r.home:break
+				h.tick(1.0/60,r.p+h.goal(r.p).direction_to(r.p)*44,60)
+			check(r.home and h.in_pen()==1 and h.brought_up()==0,"pushed back in")
+	var brush=Herd.new()
+	brush.setup("roundup",3)
+	brush.falls.clear()
+	for t in 12:brush.tick(1.0/60,brush.column.points[12],157)
+	for t in 60*4:brush.tick(1.0/60,away,0)
+	check(brush.shaken==0,"a short burst is forgiven")
+	for t in 60*90:brush.tick(1.0/60,brush.column.place(Vector2(200+sin(t/75.0)*190,0)),157)
+	check(brush.shaken==Herd.SHAKE_LIMIT,"never more than four")
 	# One call moves a whole bunch.
 	var gang=Herd.new()
 	gang.setup("roundup",5)
