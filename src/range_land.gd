@@ -52,18 +52,21 @@ static func draw_prop(g,prop):
 		g.draw_circle(hub,5,INK)
 		g.draw_circle(hub,3,Color("e26638"))
 
-# Never hide the rider, spotted stock or a loose horse behind scenery.
-static func covers(g,prop):
-	var area=Rect2(prop.p-prop.o,prop.r.size).grow(-8)
-	var watched=[g.player]
+# Never hide the rider, spotted stock or a horse on the string behind scenery.
+static func watched(g):
+	var out=[g.player]
 	for a in g.herd.lot:
-		if a.seen and not a.home:watched.append(a.p)
+		if a.seen and not a.home:out.append(a.p)
 	if g.phase=="string":
-		for h in g.rustle.horses:watched.append(h.p)
-	for q in watched:
-		# Compare the animal's whole body with the prop, not only its feet.
-		if q.y<prop.p.y and area.intersects(Rect2(q-Vector2(16,26),Vector2(32,24))):return true
-	return false
+		for h in g.rustle.horses:out.append(h.p)
+	return out
+
+static func hides(prop,q):
+	# Compare the animal's whole body with the prop, not only its feet.
+	return q.y<prop.p.y and Rect2(prop.p-prop.o,prop.r.size).grow(-8).intersects(Rect2(q-Vector2(16,26),Vector2(32,24)))
+
+static func covers(g,prop):
+	return watched(g).any(func(q):return hides(prop,q))
 
 static func river(y):
 	return 3062.0+sin(y*0.008)*34+sin(y*0.021)*12

@@ -595,6 +595,15 @@ func draw_world():
 			var w=screen(item[0])
 			box(Rect2(w.x-19,w.y-7,38,10),Color("3c929699")*gloom)
 			for k in 2:box(Rect2(w.x-21+k*4+sin(clock*3+k)*2,w.y-8+k*9,34-k*4,1),Color("c8f0e2bb")*gloom)
+	# Anyone behind scenery shows through on top, so red stock never vanishes into red rock.
+	if ranging():
+		var tall=actors.filter(func(a):return a[1]==-1)
+		var kept=Land.watched(self)
+		for item in actors:
+			if item[1]>=0 and item[0] in kept and tall.any(func(a):return Land.hides(a[2],item[0])):
+				var tint=shade(item[0])
+				tint.a=0.85
+				sprite(screen(item[0]),item[1],int(item[2]/9),item[3],1,tint)
 	Weather.paint(self)
 	if phase=="tracks":
 		fire(FIRE)
