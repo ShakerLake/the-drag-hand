@@ -15,7 +15,7 @@ func step(count):
 func finish_with_hand():
 	var start=g.phase
 	if start!="watch":
-		for a in g.herd.lot:
+		for a in g.herd.lot.filter(func(b):return not b.drop):
 			for i in 3000:
 				if a.seen:break
 				g.stick_pos=g.player.direction_to(a.p)
@@ -34,7 +34,7 @@ func finish_with_hand():
 	check(false,"stalled "+start)
 func steer():
 	# Stay outside the flight zone until directly opposite the grazing herd.
-	for a in g.herd.lot:
+	for a in g.herd.lot.filter(func(b):return not b.drop):
 		for j in 4600:
 			if a.home:break
 			var behind=g.herd.goal(a.p).direction_to(a.p)
@@ -150,6 +150,23 @@ func run():
 	check(g.herd.lot[0].p==first,"restart keeps the roundup layout")
 	g.choose("title")
 	check(FileAccess.get_file_as_string(Record.PATH)==baseline,"isolated camp visit")
+	# Tom's count rewards a clean tail once.
+	g.fresh()
+	for a in g.herd.lot:
+		a.seen=true
+		a.worked=true
+		g.herd.settle(a)
+	g.herd.fall_out()
+	g.herd.settle(g.herd.lot[-1])
+	step(90)
+	check(g.phase=="tally" and g.s.dropped==1 and g.s.brought==1 and g.s.tom==1 and g.s.saved==3,"clean tail")
+	g.fresh()
+	for a in g.herd.lot:
+		a.seen=true
+		g.herd.settle(a)
+	g.herd.fall_out()
+	step(90)
+	check(g.phase=="tally" and g.s.dropped==1 and g.s.brought==0 and g.s.tom==0,"left behind")
 	g.fresh()
 	g.enter("camp")
 	g.choose("cast")

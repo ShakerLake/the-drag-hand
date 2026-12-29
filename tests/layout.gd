@@ -50,7 +50,7 @@ func run():
 	for tally in ["book","cuff","coin"]:
 		for nell in [-1,0,1]:
 			for mare in ["lost","rescued","sold","caught"]:
-				cases.append({"tally":tally,"nell":nell,"mare":mare,"red":nell>0,"kit":nell,"helper":"Nell"})
+				cases.append({"tally":tally,"nell":nell,"mare":mare,"red":nell>0,"kit":nell,"helper":"Nell","dropped":2,"brought":nell+1})
 	for extra in cases:
 		g.s.merge(Record.DEFAULTS.duplicate(true),true)
 		g.s.merge(extra,true)

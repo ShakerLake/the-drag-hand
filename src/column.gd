@@ -14,6 +14,7 @@ var pace = 0.0
 var cattle = []
 # Worked out once per step. Strays, chart and drawing all read it.
 var points = []
+var coats = []
 
 static func trail() -> Curve2D:
 	if line == null:
@@ -30,7 +31,13 @@ func _init(speed: float = 13.0):
 	last = trail().get_closest_offset(Vector2(HALT,1240))
 	for i in HEAD:
 		cattle.append(Vector2(i*ROW,[-34,12,38,-10][i%4]+(i*7)%9-4))
+		coats.append((i*5)%3)
 	points = cattle.map(place)
+
+func remove(i: int):
+	cattle.remove_at(i)
+	points.remove_at(i)
+	coats.remove_at(i)
 
 func walking() -> bool:
 	return front < last

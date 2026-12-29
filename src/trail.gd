@@ -350,7 +350,7 @@ func interact():
 	if cattle():
 		if herd.call_hand(player):
 			cue("call")
-			say(NAMES[partner-1]+" is bringing up the rear.",2.3)
+			say(NAMES[partner-1]+(" leaves the tail to fetch it. Nobody’s watching the back." if herd.column and herd.column.walking() else " is bringing up the rear."),2.8)
 		elif herd.helped>=0:say("Your partner is already riding.",1.6)
 		else:say("Find a stray first. Tap the map to see landmarks.",3)
 	elif phase in Rustle.RIDES:rustle.interact(self)
@@ -436,8 +436,20 @@ func _physics_process(dt):
 	if not cattle():return
 	var before=herd.in_pen()
 	var alarms=herd.scares
+	var fallen=herd.dropped()
+	var raised=herd.brought_up()
 	var walking=herd.column!=null and herd.column.walking()
 	herd.tick(dt,player,actual)
+	if herd.dropped()>fallen:
+		# Your partner rides the tail and calls it out, unless you sent them off.
+		var near=player.distance_to(herd.lot[-1].p)<Herd.SIGHT
+		if herd.helped==-1:
+			cue("low")
+			say(NAMES[partner-1]+": “One’s falling out at the back!”",4)
+		elif near:say("One is falling out of the line. Nobody else saw it.",4)
+	if herd.brought_up()>raised:
+		cue("gate")
+		say("Back in line. Up front they never knew it was gone.",3)
 	if walking:
 		# Dust hangs over the drag end.
 		if Engine.get_physics_frames()%5==0:dust_at(herd.column.place(Vector2(randf_range(120,herd.Column.LENGTH+30),randf_range(-44,44))))
@@ -451,8 +463,8 @@ func _physics_process(dt):
 		say("Easy! Ease off the gallop near the herd.",2.5)
 	if herd.in_pen()>before:
 		cue("gate")
-		say("Back with the herd!   "+str(herd.in_pen())+" of "+str(herd.lot.size()),1.6)
-	if herd.in_pen()==herd.lot.size():
+		say("Back with the herd!   "+str(herd.in_pen())+" of "+str(herd.total()),1.6)
+	if herd.in_pen()==herd.total():
 		rest+=dt
 		if rest>1.1:
 			if phase=="drive":
@@ -460,7 +472,11 @@ func _physics_process(dt):
 
 				s.saved=0
 				for a in herd.lot:
-					if a.worked:s.saved+=1
+					if a.worked and not a.drop:s.saved+=1
+				if not retrying:
+					s.dropped=herd.dropped()
+					s.brought=herd.brought_up()
+					if s.dropped>0 and s.brought==s.dropped:s.tom+=1
 				s.scares=herd.scares
 				s.seconds=roundi(herd.elapsed)
 				if retrying:
@@ -528,7 +544,7 @@ func draw_world():
 		var line=herd.column
 		for i in line.cattle.size():
 			var slot=line.cattle[i]
-			actors.append([line.points[i],(i*5)%3,line.front*1.4+i*23,line.heading(slot.x) if line.walking() else (Vector2.LEFT if i%3==1 else Vector2.RIGHT)])
+			actors.append([line.points[i],line.coats[i],line.front*1.4+i*23,line.heading(slot.x) if line.walking() else (Vector2.LEFT if i%3==1 else Vector2.RIGHT)])
 		# Tom rides point and Kit rides flank, unless either is your partner today.
 		if partner!=3:actors.append([line.place(Vector2(-66,8)),7,line.front*1.4,line.heading(0)])
 		if partner!=1:actors.append([line.place(Vector2(190,96)),5,line.front*1.4,line.heading(190)])
@@ -590,6 +606,7 @@ func draw_world():
 					var behind=p-a.p.direction_to(herd.goal(a.p))*56
 					draw_arc(behind,10+bob,0,TAU,20,Color("291c2999"),3)
 					draw_arc(behind,10+bob,0,TAU,20,Color("fff6c9fa"),1)
+			if a.drop and Rect2(20,70,600,230).has_point(screen(a.p)):tag(screen(a.p)-Vector2(0,46),"Fell out",Color("ff9a68"))
 			if i==idx:point_to(a.p,GOLD)
 
 		if ranging() and idx!=-1:point_to(herd.goal(player),Color("8fe6a1"))
@@ -617,7 +634,7 @@ func hud():
 	if phase=="drive":
 		var count=0
 		for a in herd.lot:
-			if a.worked:count+=1
+			if a.worked and not a.drop:count+=1
 		top+="   4 PM   /   WORKED "+str(count)
 	var goal="Search near the three landmarks"
 	if phase=="watch":
@@ -643,7 +660,7 @@ func hud():
 	txt(23,27,top,11,GOLD)
 	txt(23,45,goal,13,WHITE)
 	if cattle() or phase=="tracks":
-		txt(253,39,str(herd.in_pen())+"/"+str(herd.lot.size()) if cattle() else str(trail)+"/3",15,GOLD,true)
+		txt(253,39,str(herd.in_pen())+"/"+str(herd.total()) if cattle() else str(trail)+"/3",15,GOLD,true)
 	if mounted():
 		plate(Rect2(443,10,133,41))
 		txt(454,27,("WINDED" if herd.winded else "MARE"),11,TAN)
@@ -672,7 +689,7 @@ func hud():
 	elif phase=="drive" and age<14:msg="Flank trial   •   Work 2 strays and keep stamina above zero."
 	elif phase=="drive" and herd.tired:msg="Mare winded. Finish the drive to unlock a retry."
 	
-	elif ranging() and herd.nearest(player)==-1 and chart.found<herd.lot.size():
+	elif ranging() and herd.nearest(player)==-1 and chart.found<herd.total():
 		msg="Tap map for landmarks   •   Pale ground shows your route"
 	elif phase=="tracks":msg="Walk the last few yards. Read the trail beside the rabbit." if trail==2 else "Follow the prints northwest. Read them up close."
 	elif phase=="watch" and age<10:msg="Rain makes cattle jumpy. Ride slowly and watch for movement." if Weather.wet(s,phase) else "Ride slowly. Give the strays room to settle."
@@ -724,7 +741,7 @@ func event_card():
 			card("Who did the work?","SUPPER    /    A PLACE AT THE FIRE",[
 				"Kit raises his cup. “Our new hand brought in the last three!”",
 				"Nell looks up. She’d been turning strays since before breakfast.",
-				"The whole outfit is waiting for a speech.",Weather.forecast(s)],
+				("Tom counted twice. Every one that fell out came back up." if s.brought==s.dropped else "Tom is %d short tonight. Nobody at the back saw them go."%(s.dropped-s.brought)) if s.dropped>0 else "The whole outfit is waiting for a speech.",Weather.forecast(s)],
 				[["To Nell. She kept the herd together.","credit"],["Nod and sit down.","silent"],["Good thing I was there to do Nell’s job.","boast"]],10)
 		"rabbit":
 			card("Supper in the grass",Weather.label(s,"tracks")+"    /    THE LAST TRACK",[
@@ -750,13 +767,13 @@ func event_card():
 				Watch.plan(s).breakfast],
 				[["Answer Ada about Kit","reckoning"] if s.promise=="pledged" else ["Hear Tom’s verdict","result"]])
 		"result":
-			var stat="Worked %d / 3    •    %d bolts    •    %ds    •    Purse $%d" % [s.saved,s.scares,s.seconds,s.coin]
+			var stat="Worked %d / 3    •    %s    •    %ds    •    Purse $%d" % [s.saved,"Dropouts %d / %d"%[s.brought,s.dropped] if s.dropped>0 else "%d bolts"%s.scares,s.seconds,s.coin]
 			var reason="“Take the flank tomorrow. Keep an eye out for that white ear.”" if s.passed else ("“Work two head yourself and I’ll move you up.”" if s.saved<2 else "“Your mare was spent. Ease off the gallop and try again.”")
 			var note="Nell will vouch for you." if s.nell>0 else ("Nell wants your job." if s.nell<0 else "Nell is keeping her distance.")
 			card("Promoted to Flank" if s.passed else "Still riding drag","TOM PRICE    /    END OF THE FIRST MILE",[reason,stat,note+"  "+("Kit adds a cabin to the sketch." if s.kit>0 else "Kit folds up his drawing.")],
 				[["Day two   •   The empty saddles" if s.deal=="" or not Rustle.spoken(s) else "Day two record","day_two" if s.deal=="" or not Rustle.spoken(s) else "day_record"],["Open roundup   •   12 head","roundup"],["Ride the trial again" if not s.passed else "Practice the flank trial","retry"],["Bonus ride and crew memories","extras"],["Back to title","title"]],11)
 		"score":
-			card("The herd settles","OPEN ROUNDUP",["All twelve accounted for in %d seconds." % round_time,"Calls for help   %d      •      Bolts   %d" % [herd.assist_used,herd.scares]],[["Ride again","roundup"],["Back to camp record","result"]])
+			card("The herd settles","OPEN ROUNDUP",["All twelve accounted for in %d seconds." % round_time,"Calls for help   %d      •      Bolts   %d" % [herd.assist_used,herd.scares],"Fell out of line   %d      •      Brought back up   %d" % [herd.dropped(),herd.brought_up()]],[["Ride again","roundup"],["Back to camp record","result"]])
 func show_overlay():
 	if overlay=="chart":
 		chart.draw(self,true)
@@ -774,6 +791,7 @@ func show_overlay():
 			card("Trail journal","BELL OUTFIT",["Camp visit only. Your story save is safe." if visiting else "Continue restarts the current story scene." if lasting else "Saving is unavailable here. Keep this session open."],items)
 		"help":card("Working the herd","FIELD NOTES",[
 			"The herd keeps walking. Catch it up and strays will fall in.",
+			"Tired cattle fall out of the line. Watch the back or miss them.",
 			"Gold points to spotted stock. Green points toward home.",
 			"Approach at a walk. A gallop at close range can cause a bolt.",
 			"Work two of three yourself and never empty the mare’s bar.",

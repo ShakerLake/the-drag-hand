@@ -32,6 +32,7 @@ func _initialize():
 	check(rec.decode(fresh({"signs":["wire","wire"]}))==null,"duplicate sign")
 	check(rec.decode(fresh({"phase":"string"}))==null,"a ride needs a deal")
 	check(rec.decode(fresh({"dawn":{"kit":1}}))==null,"partial morning")
+	check(rec.decode(fresh({"brought":1}))==null,"more brought than dropped")
 	var old=rec.decode({"version":1,"phase":"result","tally":"book","kit":-1})
 	check(old!=null and old.deeds==[] and old.dawn=={},"Milestone 3 save loads")
 	print("Ledger failures: ",failures)

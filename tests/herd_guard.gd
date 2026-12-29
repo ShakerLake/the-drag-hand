@@ -34,10 +34,10 @@ func _initialize():
 		else:
 			for a in h.lot:h.tick(1.0/60,a.p,0)
 		for t in 5500:
-			if h.in_pen()==h.lot.size(): break
+			if h.in_pen()==h.total(): break
 			if h.helped<0:h.call_hand(away)
 			h.tick(0.1,away,0)
-		check(h.in_pen()==h.lot.size(),kind+" all returned with help")
+		check(h.in_pen()==h.total(),kind+" all returned with help")
 		var used=[]
 		for a in h.lot:
 			if not a.home:continue
@@ -66,6 +66,32 @@ func _initialize():
 	bedded.setup("watch")
 	for t in 200:bedded.tick(1.0/60,away,0)
 	check(bedded.herd_spots()==Herd.MAIN,"night herd stays put")
+	# Dropouts leave the line unseen, stay put and need a push.
+	for kind in ["drive","roundup"]:
+		var h=Herd.new()
+		h.setup(kind,9)
+		var twin=Herd.new()
+		twin.setup(kind,9)
+		check(h.falls==twin.falls and h.falls.size()==(2 if kind=="drive" else 6),"repeatable dropouts")
+		var head=h.column.cattle.size()
+		for t in 60*40:h.tick(1.0/60,away,0)
+		check(h.dropped()==1 and h.column.cattle.size()==head-1,"one leaves the line, none is invented")
+		var d=h.lot[-1]
+		check(d.drop and not d.seen and not d.home and h.nearest(away)==-1,"no marker for what nobody saw")
+		check(h.total()==(3 if kind=="drive" else 12) and h.in_pen()==0,"strays counted apart")
+		for t in 60*6:h.tick(1.0/60,d.p+Vector2(120,0),0)
+		check(d.seen and not d.home,"it will not rejoin by itself")
+		for t in 60*60:
+			if d.home:break
+			h.tick(1.0/60,d.p+h.goal(d.p).direction_to(d.p)*44,60)
+		check(d.home and h.brought_up()==1 and h.in_pen()==0 and not h.qualified(),"pushed back into line")
+	var sent=Herd.new()
+	sent.setup("drive",9)
+	for t in 60*40:sent.tick(1.0/60,away,0)
+	sent.tick(1.0/60,sent.lot[-1].p,0)
+	check(sent.call_hand(sent.lot[-1].p),"a hand can fetch one")
+	for t in 60*90:sent.tick(1.0/60,away,0)
+	check(sent.brought_up()==1 and not sent.lot[3].worked,"and it is not your work")
 	var pick=Herd.new()
 	pick.setup("roundup",5)
 	pick.lot[0].seen=true

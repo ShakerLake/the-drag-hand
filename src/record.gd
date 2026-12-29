@@ -4,7 +4,7 @@ const Ledger = preload("res://src/ledger.gd")
 const PATH = "user://bell_1.json"
 const STEPS = ["drive","tally","credit","camp","tracks","rabbit","watch","incident","chase","morning","reckoning","saddle","result","empty","signs","parley","string","supper","second"]
 const DEFAULTS = {"version":1,"phase":"drive","tally":"","nell":0,"kit":0,"tom":0,"coin":0,"spent":"","hunt":"","passed":false,"scares":0,"saved":0,"seconds":0,"helper":"","red":false,"watch_calls":0,"mare":"","done":[],"logbook":[],"bond":0,"rations":0,"best":0,"meal":"","weather":"late","layout":1,"promise":"","verdict":"","cinch":"",
-	"deeds":[],"signs":[],"deal":"","string":0,"owed":"","vela":0,"suspicion":0,"dawn":{}}
+	"deeds":[],"signs":[],"deal":"","string":0,"owed":"","vela":0,"suspicion":0,"dawn":{},"dropped":0,"brought":0}
 const SIGNS = ["camp","wire","strap"]
 const ACTIVITIES = ["Kit","Nell","Tom","hunt","fish","cook","mare","roster","song","cards","lamp"]
 const OPTIONS = {
@@ -56,7 +56,7 @@ func decode(raw):
 
 # Milestone 4 fields. A slot without them is a first-day save and passes with the defaults.
 static func day_two(state):
-	if not Ledger.valid(state.deeds) or state.string > 6: return false
+	if not Ledger.valid(state.deeds) or state.string > 6 or state.brought > state.dropped: return false
 	for i in state.signs.size():
 		if state.signs[i] not in SIGNS or state.signs.find(state.signs[i]) != i: return false
 	if state.phase in ["string","supper","second"] and state.deal == "": return false

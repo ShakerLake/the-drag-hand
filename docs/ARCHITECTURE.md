@@ -24,3 +24,6 @@ ledger.gd holds deeds: act, saw, told, proof. One entry per act. Reactions must 
 rustle.gd owns phases empty, signs, parley, string, supper and second. Trail keeps only hooks for movement, actors, HUD and cards. settle() is the single commit for a ride. Signs save as they are read. Horses restart with the scene.
 
 record.gd adds deeds, signs, deal, string, owed, vela, suspicion and dawn, all with defaults. dawn keeps trust and money from the morning so day two can be ridden again without stacking rewards.
+
+## Dropouts
+A dropout is a lot entry with drop set, moved out of the column so the head count stays true. in_pen(), total() and qualified() ignore dropouts. Use dropped() and brought_up() for them. nearest() and call_hand() treat them like any spotted steer.

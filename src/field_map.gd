@@ -8,11 +8,11 @@ func update(g):
 	visited[Vector2i(g.player/160)]=true
 	var n=0
 	for a in g.herd.lot:
-		if a.seen:n+=1
+		if a.seen and not a.drop:n+=1
 	if n>found:
 		found=n
 		g.cue("low")
-		g.say("Spotted %d of %d   •   Push them to the walking herd."%[n,g.herd.lot.size()],3)
+		g.say("Spotted %d of %d   •   Push them to the walking herd."%[n,g.herd.total()],3)
 	if g.phase=="roundup" and not volunteered and g.friend>0 and g.herd.helped<0:
 		for a in g.herd.lot:
 			if a.seen and a.worked and not a.home:
