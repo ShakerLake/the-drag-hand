@@ -12,7 +12,7 @@ The riding, the camp and the promise are worth building on. The search is the be
 | A03 | High | check.sh passed suites that raised script errors, because Godot exits 0 after an error in _draw. A failed parse could hang it forever. | A test fixture raised script errors on every draw and still reported 0 failures. The runner now fails on them and stops a suite after 180 s. |
 | A04 | Medium | Restart this scene in the roundup rolled a new map. | Compared layouts before and after. Restart now keeps the layout. Ride again still rolls. |
 | A05 | Low | Two quick taps at the ford could spend a ration you did not have. | Rations reached −1. |
-| A06 | Low | Six script .uid files were missing, so every checkout created different ones. | Now committed. |
+| A06 | Low | Script .uid files were missing for five game scripts and most tests, so every checkout created different ones. | Now committed. |
 
 New suite: tests/layout.gd draws every card and menu across branching saves and fails if text leaves its card or the screen. It found no overflow in M3.
 
