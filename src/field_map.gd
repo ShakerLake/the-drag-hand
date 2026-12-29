@@ -60,7 +60,7 @@ func draw(g,full):
 		for i in range(1,3):g.box(Rect2(base+Vector2(0,i*size.y/3),Vector2(size.x,1)),Color("e3bd7944"))
 		for i in Stock.SEARCH.size():
 			var p=base+Stock.SEARCH[i]*scale
-			var col=g.GOLD if i<3 and g.phase=="drive" else g.TAN
+			var col=g.GOLD if i<3 and g.phase=="drive" or i in g.rustle.marked(g) else g.TAN
 			g.draw_circle(p,3,col)
 			g.txt(p.x,p.y+15,Land.NAMES[i],11,col,true)
 		if g.herd.column:

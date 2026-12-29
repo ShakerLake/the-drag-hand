@@ -23,3 +23,6 @@ The hand you call rides to the steer beside you. Hoofprints stay on the ground a
 
 # Unreleased • The herd walks
 The herd moves down the trail while you gather strays, on the opening ride and the roundup. Catch it up and strays fall in.
+
+# Unreleased • Milestone 4, first build
+Day two, The Empty Saddles. Signs to read, a parley with four outcomes and no fight, horses that follow you, lookouts after dark and a supper that knows only what it saw. The watch owed to Kit is now collected. Visit camp became Practice, with both scenes.

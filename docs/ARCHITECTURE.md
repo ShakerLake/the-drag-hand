@@ -17,3 +17,10 @@ record.gd defaults missing v1 fields for layout, promise, verdict and cinch. Con
 
 ## The walking herd
 column.gd holds the route, the pace and each animal's place in the line. herd.gd uses it for drive and roundup and leaves it null on watch. Ask herd.goal(position) for the nearest part of the herd. Do not aim at CENTER, which is only the night bed ground. The route also shapes the painted trail in range_land.gd, so keep it 200 pixels from the opening strays.
+
+## M4 • day two
+ledger.gd holds deeds: act, saw, told, proof. One entry per act. Reactions must ask knows(). It has no scene access. first_day() converts M3 answers when day two starts.
+
+rustle.gd owns phases empty, signs, parley, string, supper and second. Trail keeps only hooks for movement, actors, HUD and cards. settle() is the single commit for a ride. Signs save as they are read. Horses restart with the scene.
+
+record.gd adds deeds, signs, deal, string, owed, vela, suspicion and dawn, all with defaults. dawn keeps trust and money from the morning so day two can be ridden again without stacking rewards.

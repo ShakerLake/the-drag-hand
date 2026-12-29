@@ -13,3 +13,6 @@ Owner Claude • claude/m3-audit-fixes • herd.gd, field_map.gd, trail.gd (thre
 
 # Walking herd • verified in source
 Owner Claude • claude/moving-herd • column.gd, herd.gd, field_map.gd, range_land.gd, hooks in trail.gd and canvas.gd. Acceptance: tests/herd_guard and smoke, then a phone ride. Ideas next: cattle that drop out of the moving line, and changing the pace from point.
+
+# Milestone 4, first build • active
+Owner Claude • claude/m4-empty-saddles • ledger.gd, rustle.gd, record.gd, hooks in trail.gd and field_map.gd, tests. Acceptance: tests/ledger and tests/rustle, then a phone playthrough. Still to do: Julián's art and portrait, a sound for a balking horse, tuning from human play.

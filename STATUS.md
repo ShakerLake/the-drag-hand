@@ -54,3 +54,20 @@ Owner Claude • branch claude/moving-herd, stacked on claude/m3-audit-fixes •
 - The chart shows the herd live and dots the trail ahead. The walking herd does not reveal or collect strays.
 - Night watch keeps its bedded herd. Saves are unchanged.
 - Eleven suites pass. The scripted ride took 62 seconds. Pace is a first guess. Next: Chuck and Astra to feel it on a phone. One number per mode in herd.gd setup() changes it.
+
+## 28 December 2026 • Milestone 4, first build • The Empty Saddles
+Owner Claude • branch claude/m4-empty-saddles, stacked on claude/m3-audit-fixes • **source only, draft, not packaged or live**
+
+- **To play:** Practice on the title screen, then The Empty Saddles. In the story it follows Tom's verdict. Read signs on the range, find the six horses at Three Rocks and choose: trade an honest count, fetch Ada, lead them out after dark or sell them to the singer. Then lead the string at a walk. A gallop makes the last horse balk. Supper reacts only to what each person saw or was told.
+- **Carried from day one:** the tally, the Vela mark, Nell's word, the gray mare, the $3 and the watch owed to Kit.
+- **Tested:** thirteen suites on Godot 4.7.2 headless. All four outcomes are ridden start to finish with reloads. A web export ran in desktop Chrome at 844 × 390 with simulated touch as far as the first sign and the chart.
+- **Open:** real phones, controllers, sound, human ride times and balance. Julián and the lookouts reuse the cook's sprite with a tint, and Julián has no portrait.
+- **Saves:** still version 1. M3 saves load and can start day two. An M3 build will reject a save made during day two and may fall back to its backup, so keep a save copy before any rollback.
+- **Next owners:** Chuck to play and choose the story questions in the story PR. Astra to agree or change the evidence rule in ledger.gd before more scenes use it.
+
+## 28 December 2026 • Milestone 4 update
+Owner Claude • claude/m4-empty-saddles, now stacked on claude/moving-herd • **source only, draft**
+
+- The day two herd walks as well. Lead the horses to its tail, wherever that has got to.
+- Chuck approved three story points: Kit cut the fence, Juniper is one of Ruth's mares and Pike is the night rider. This build plants Pike's singing on the first watch and Juniper's left ear in camp. It still does not say who cut the wire.
+- Thirteen suites pass. Phone check still open.

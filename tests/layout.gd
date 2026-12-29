@@ -83,6 +83,30 @@ func run():
 			for key in ["Kit","Nell","Tom","fire","cards","mare","fish","cook","roster","journal","song","music","river_info","dispute","crew_memory","pause","help","confirm","brief","hook","ford"]:
 				g.popup(key)
 				await look(g,key)
+	for key in ["practice","extras"]:
+		g.enter("result",false)
+		g.popup(key)
+		await look(g,key)
+	for mare in ["lost","sold","caught"]:
+		for signs in [[],["camp"],["camp","wire","strap"]]:
+			for deal in ["terms","report","quiet","pike"]:
+				for wire in ["","wire_ada","wire_kit","wire_hushed"]:
+					for owed in ["","kept","broken"]:
+						g.s.merge(Record.DEFAULTS.duplicate(true),true)
+						g.s.merge({"mare":mare,"signs":signs.duplicate(),"deal":deal,"red":true,"tally":"cuff","nell":1,"kit":1,"verdict":"repaired","owed":owed,"string":4},true)
+						g.rustle.Ledger.first_day(g.s)
+						g.rustle.Ledger.note(g.s,{"terms":"horses_traded","report":"horses_reported","quiet":"horses_taken","pike":"horses_sold"}[deal],["Julián"])
+						if wire!="":g.rustle.Ledger.note(g.s,wire,["Ada","Kit"])
+						for phase in ["empty","parley","supper","second","result"]:
+							g.enter(phase,false)
+							await look(g,phase)
+				for phase in ["signs","string"]:
+					g.enter(phase,false)
+					await look(g,phase)
+	for id in g.Rustle.SIGNS:
+		g.enter("signs",false)
+		g.say(g.Rustle.SIGNS[id].text)
+		await look(g,"sign "+id)
 	for phase in ["drive","watch","tracks","chase","roundup"]:
 		g.enter(phase,false)
 		await look(g,phase)
