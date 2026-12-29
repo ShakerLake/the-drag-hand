@@ -425,7 +425,12 @@ func _physics_process(dt):
 	if not cattle():return
 	var before=herd.in_pen()
 	var alarms=herd.scares
+	var walking=herd.column!=null and herd.column.walking()
 	herd.tick(dt,player,actual)
+	if walking:
+		# Dust hangs over the drag end.
+		if Engine.get_physics_frames()%5==0:dust_at(herd.column.place(Vector2(randf_range(120,herd.Column.LENGTH+30),randf_range(-44,44))))
+		if not herd.column.walking():say("The herd has stopped to water. Bring up the last of them.",4)
 	if ranging():chart.update(self)
 	if phase=="drive" and not retrying and not s.red and player.distance_to(herd.lot[2].p)<78 and actual<98 and not herd.lot[2].home:
 		s.red=true
@@ -496,7 +501,9 @@ func _draw():
 
 # Sort by ground contact so the rider can pass in front of or behind the herd.
 func draw_world():
-	if ranging():Land.paint(self)
+	if ranging():
+		Land.paint(self)
+		motes()
 	else:draw_ground()
 	if phase in ["camp","watch","chase"]:
 		draw_texture(WAGON,screen(Vector2(386,221)))
@@ -505,16 +512,26 @@ func draw_world():
 			box(Rect2(p.x,p.y,44,17),INK);box(Rect2(p.x+2,p.y+2,40,13),[Color("3c7069"),RUST,Color("ce9749")][k])
 			box(Rect2(p.x+3,p.y+3,9,11),TAN)
 	var actors = []
-	for i in Herd.MAIN.size():
-		actors.append([Herd.MAIN[i],i%3,0,Vector2.LEFT if i%2==1 else Vector2.RIGHT])
+	if herd.column:
+		var line=herd.column
+		for i in line.cattle.size():
+			var slot=line.cattle[i]
+			actors.append([line.points[i],(i*5)%3,line.front*1.4+i*23,line.heading(slot.x) if line.walking() else (Vector2.LEFT if i%3==1 else Vector2.RIGHT)])
+		# Tom rides point and Kit rides flank, unless either is your partner today.
+		if partner!=3:actors.append([line.place(Vector2(-66,8)),7,line.front*1.4,line.heading(0)])
+		if partner!=1:actors.append([line.place(Vector2(190,96)),5,line.front*1.4,line.heading(190)])
+	else:
+		for i in Herd.MAIN.size():
+			actors.append([Herd.MAIN[i],i%3,0,Vector2.LEFT if i%2==1 else Vector2.RIGHT])
 
 	if cattle():
 		for a in herd.lot:
 			if not a.seen:continue
-			actors.append([a.p,a.coat,a.stride,Vector2(a.facing,0) if a.home or a.v.length()<6 else a.v])
+			var walking_on=a.home and herd.column and herd.column.walking()
+			actors.append([a.p,a.coat,a.stride,herd.column.heading(a.slot.x) if walking_on else Vector2(a.facing,0) if a.home or a.v.length()<6 else a.v])
 		var hd=Vector2.LEFT if herd.helped==-1 else herd.helper.direction_to(herd.lot[herd.helped].p)
-		actors.append([herd.helper,4+partner,age*99 if herd.helped!=-1 else 0,hd])
-		if phase=="drive": actors.append([Vector2(972,500),5,0,Vector2.LEFT])
+		if herd.column and herd.helped==-1:hd=herd.column.heading(herd.Column.LENGTH)
+		actors.append([herd.helper,4+partner,age*99 if herd.helped!=-1 else herd.column.front*1.4 if herd.column else 0,hd])
 	if phase=="chase":
 		var gray=outlaw+Vector2(45,0)
 		if not caught:
@@ -557,12 +574,12 @@ func draw_world():
 			elif guide or i==idx:
 				arrow(p-Vector2(0,34+bob),GOLD if i==idx else WHITE)
 				if i==idx and guide:
-					var behind=p-a.p.direction_to(Herd.CENTER)*56
+					var behind=p-a.p.direction_to(herd.goal(a.p))*56
 					draw_arc(behind,10+bob,0,TAU,20,Color("291c2999"),3)
 					draw_arc(behind,10+bob,0,TAU,20,Color("fff6c9fa"),1)
 			if i==idx:point_to(a.p,GOLD)
 
-		if ranging() and idx!=-1:point_to(Herd.CENTER,Color("8fe6a1"))
+		if ranging() and idx!=-1:point_to(herd.goal(player),Color("8fe6a1"))
 		if herd.helped!=-1:tag(screen(herd.helper)-Vector2(0,50),NAMES[partner-1])
 	elif phase=="tracks":
 		var target=quarry()
@@ -634,7 +651,7 @@ func hud():
 	for i in [600,610]:box(Rect2(i,23,5,15),TAN)
 	var msg=""
 	if timer>0:msg=banner
-	elif phase=="drive" and age<7 and herd.in_pen()==0:msg="Start southwest at West Windmill. Tap the map to plan your ride."
+	elif phase=="drive" and age<7 and herd.in_pen()==0:msg="The herd won’t wait. Start southwest at West Windmill."
 	elif phase=="drive" and age<14:msg="Flank trial   •   Work 2 strays and keep stamina above zero."
 	elif phase=="drive" and herd.tired:msg="Mare winded. Finish the drive to unlock a retry."
 	
@@ -728,7 +745,7 @@ func show_overlay():
 		return
 	if evening.menu(self,overlay):return
 	match overlay:
-		"brief":card("The last three","TOM PRICE    /    MEDINA COUNTRY, 1880",["“You’re riding drag. That’s the dusty end of a thousand head.","Try West Windmill, Twin Oaks and Red Bluff.”","Work two yourself without draining your mare to earn Flank.","Tap the map or press Tab. Find a stray before calling Nell."],[["Take the reins","resume"]],11)
+		"brief":card("The last three","TOM PRICE    /    MEDINA COUNTRY, 1880",["“You’re riding drag. That’s the dusty end of a thousand head.","They won’t wait. Try West Windmill, Twin Oaks and Red Bluff.”","Work two yourself without draining your mare to earn Flank.","Tap the map or press Tab. Find a stray before calling Nell."],[["Take the reins","resume"]],11)
 		"confirm":card("Start over?","TRAIL RECORD",["Starting a new ride replaces your local story checkpoint."],[["Keep my progress","cancel"],["Start a new ride","begin"]])
 		"pause":
 			var items=[["Resume","resume"],["How to play","help"],["Sound   •   "+("off" if muted else "on"),"sound"]]
@@ -737,7 +754,7 @@ func show_overlay():
 			items.append(["Return to title","title"])
 			card("Trail journal","BELL OUTFIT",["Camp visit only. Your story save is safe." if visiting else "Continue restarts the current story scene." if lasting else "Saving is unavailable here. Keep this session open."],items)
 		"help":card("Working the herd","FIELD NOTES",[
-			"Green dots mark the herd. Ease strays close and they’ll join.",
+			"The herd keeps walking. Catch it up and strays will fall in.",
 			"Gold points to spotted stock. Green points toward home.",
 			"Approach at a walk. A gallop at close range can cause a bolt.",
 			"Work two of three yourself and never empty the mare’s bar.",

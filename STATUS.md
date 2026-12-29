@@ -45,3 +45,12 @@ Owner Claude • branch claude/m3-audit-fixes • from 5678604 • **source only
 - Eleven suites pass on Godot 4.7.2, including the new layout suite. Not tested on a phone or with a controller.
 - Saves are unchanged. No new fields.
 - Next owner: Astra, to review and package. Please watch whether the fixed tracks are readable on a phone and how long a first search takes.
+
+## 28 December 2026 • The herd walks
+Owner Claude • branch claude/moving-herd, stacked on claude/m3-audit-fixes • requested by Chuck • **source only, not packaged or live**
+
+- In the opening ride and the roundup the herd is now a column of 24 walking a worn trail toward water, with Tom at point, Kit on flank, your partner at the tail and dust over the drag. Push strays to wherever the herd is now. They fall in and walk with it.
+- The herd waits for nobody but never leaves the map. It halts at the water after about two and a half minutes on the opening ride and four in the roundup, so a slow search can always be finished.
+- The chart shows the herd live and dots the trail ahead. The walking herd does not reveal or collect strays.
+- Night watch keeps its bedded herd. Saves are unchanged.
+- Eleven suites pass. The scripted ride took 62 seconds. Pace is a first guess. Next: Chuck and Astra to feel it on a phone. One number per mode in herd.gd setup() changes it.
