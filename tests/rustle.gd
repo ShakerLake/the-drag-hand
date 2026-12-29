@@ -44,12 +44,14 @@ func meet():
 	g.interact()
 	check(g.phase=="parley","meet Julián")
 func home():
-	var seconds=0
 	if g.s.deal=="quiet":
 		ride(Vector2(2350,1720))
 		ride(Vector2(1500,1500))
-		ride(Vector2(1230,1050))
-	ride(g.rustle.dest(g.s))
+	for i in 8000:
+		if g.phase!="string":break
+		g.stick_pos=g.player.direction_to(g.rustle.dest(g)) if g.player.distance_to(g.rustle.dest(g))>30 else Vector2.ZERO
+		g._physics_process(1.0/60)
+	g.stick_pos=Vector2.ZERO
 func run():
 	if OS.get_environment("TRAIL_TEST")!="1":
 		quit(1)
@@ -128,13 +130,16 @@ func run():
 	ride(loose.p,false,2000,30)
 	for i in 120:g._physics_process(1.0/60)
 	check(loose.on,"go back for her")
+	var tail=g.rustle.dest(g)
+	for i in 300:g._physics_process(1.0/60)
+	check(tail.distance_to(g.rustle.dest(g))>20,"the herd keeps walking on day two")
 	scenario="lookout"
 	g.enter("parley")
 	g.choose("quiet")
 	g.player=g.rustle.watchers[0].home+Vector2(150,0)
 	for i in 400:g._physics_process(1.0/60)
 	check(g.rustle.spotted>0 and g.rustle.following()<6,"seen up close")
-	g.player=g.Rustle.HOME
+	g.player=g.rustle.dest(g)
 	g.interact()
 	check(g.phase=="supper" and g.Rustle.Ledger.knows(g.s,"Julián","horses_taken") and g.s.vela==-1,"seen means known")
 	scenario="owed watch"

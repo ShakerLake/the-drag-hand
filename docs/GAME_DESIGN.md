@@ -9,3 +9,6 @@ Long arc • Drag → Flank → Swing → Point → Top Hand. Require demonstrat
 
 ## Trail landmarks • standing direction from Chuck
 Use destinations a hand would recognize, such as grazing cattle, a bend in the creek or a stand of trees. Keep artificial course flags out of stock work. Give directions in conversation. In 2A the green cluster maps individual animals. A stray near them can close the distance on its own.
+
+## The herd moves • standing direction from Chuck
+By day the herd walks and the rider catches it up. It should feel like a cattle drive. A herd stands still only at water, on the bed ground or at night.

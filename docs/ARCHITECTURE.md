@@ -15,6 +15,9 @@ Keep herd.gd SEARCH and range_land.gd NAMES in the same order. The drive uses th
 
 record.gd defaults missing v1 fields for layout, promise, verdict and cinch. Continue restores a scene and its layout. Live positions and chart exploration reset. loyalty.gd selects roundup volunteers separately from watch_rules.gd. Keep practice and bonus runs isolated from story writes.
 
+## The walking herd
+column.gd holds the route, the pace and each animal's place in the line. herd.gd uses it for drive and roundup and leaves it null on watch. Ask herd.goal(position) for the nearest part of the herd. Do not aim at CENTER, which is only the night bed ground. The route also shapes the painted trail in range_land.gd, so keep it 200 pixels from the opening strays.
+
 ## M4 • day two
 ledger.gd holds deeds: act, saw, told, proof. One entry per act. Reactions must ask knows(). It has no scene access. first_day() converts M3 answers when day two starts.
 

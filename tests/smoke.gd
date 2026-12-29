@@ -37,7 +37,7 @@ func steer():
 	for a in g.herd.lot:
 		for j in 4600:
 			if a.home:break
-			var behind=Herd.CENTER.direction_to(a.p)
+			var behind=g.herd.goal(a.p).direction_to(a.p)
 			var offset=g.player-a.p
 			var arc=offset.angle_to(behind)
 			var destination=a.p+behind*39

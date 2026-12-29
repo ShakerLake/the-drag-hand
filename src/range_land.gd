@@ -140,20 +140,20 @@ func bake(source:Image):
 			var patch=sod.get_region(Rect2i(rng.randi_range(0,116),0,112,112))
 			if rng.randi()%2:patch.flip_x()
 			page.blit_rect_mask(patch,masks[0],Rect2i(0,0,112,112),Vector2i(x+roll(3),y))
+	var worn=Herd.Column.trail()
 	var dirt=source.get_region(Rect2i(653,371,46,46))
 	var lane=dirt.get_region(Rect2i(0,0,30,30))
 	for i in 3:
-		for j in range(0,3200,7):
-			var pos=Vector2i(j,420+int(sin(j*.006)*83+sin(j*.02)*11))
+		for j in range(0,int(worn.get_baked_length()) if i==0 else 1920,7):
+			var pos=Vector2i(worn.sample_baked(j))
 			if i>0:
-				if j>1920:break
 				pos=Vector2i((810 if i==1 else 2280)+int(sin(j*.005)*229+sin(j*.016)*12),j)
 			var n=46 if i==0 else 30
 			page.blit_rect_mask(dirt if i==0 else lane,masks[1 if i==0 else 2],Rect2i(0,0,n,n),pos-Vector2i(n/2+roll(3),n/2+roll(3)))
 	for j in 490:
 		var x=rng.randi_range(45,3150)
 		var y=rng.randi_range(90,1900)
-		if Vector2(x,y).distance_to(Herd.CENTER)<164:continue
+		if Vector2(x,y).distance_to(Herd.CENTER)<164 or worn.get_closest_point(Vector2(x,y)).distance_to(Vector2(x,y))<92:continue
 		match j%5:
 			0:tree(x,y)
 			1:cactus(x,y)

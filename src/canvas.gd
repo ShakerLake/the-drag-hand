@@ -98,11 +98,13 @@ func puffs(dt):
 		if dust[i].z<=0: dust.remove_at(i)
 func dust_at(p):
 	dust.append(Vector3(p.x+randf_range(-5,5),p.y,randf_range(0.15,0.38)))
-func draw_ground():
-	draw_texture(MAP,-camera.round())
+func motes():
 	for mote in dust:
 		var p=screen(Vector2(mote.x,mote.y))
 		box(Rect2(p.x,p.y,5,3),Color(1,0.88,0.58,mote.z*1.65))
+func draw_ground():
+	draw_texture(MAP,-camera.round())
+	motes()
 	for i in 17:
 		var q=screen(Vector2(fmod(i*237+clock*(12+i%3),1215)-22,230+(i*139)%301+sin(clock+i)*6))
 		box(Rect2(q,Vector2(2,1)),Color(1,0.94,0.58,0.8))

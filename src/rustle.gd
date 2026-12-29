@@ -25,8 +25,9 @@ var spotted = 0
 var hush = 0.0
 var watchers = []
 
-static func dest(s):
-	return WAGON if s.deal == "pike" else HOME
+# The herd is on the move, so home is wherever its tail has got to.
+func dest(g):
+	return WAGON if g.s.deal == "pike" else g.herd.column.place(Vector2(Herd.Column.LENGTH+60,30))
 
 # Landmarks worth a look, in gold on the chart.
 static func marked(g):
@@ -56,6 +57,8 @@ static func lay_path(s):
 
 func begin(g, next):
 	g.herd = Herd.new()
+	g.herd.column = Herd.Column.new(6.0)
+	g.partner = 3 if next == "string" and g.s.deal == "report" else 2
 	path = []
 	horses = []
 	watchers = []
@@ -69,12 +72,15 @@ func begin(g, next):
 	else:
 		g.player = PEN+Vector2(-70,-40)
 		g.facing = Vector2.LEFT
+		# They have covered ground while you were out reading signs.
+		g.herd.column.front += 420
+		g.herd.column.tick(0)
 		calm = 0.5 if g.s.deal == "report" else 1.0
 		for i in 6:
 			horses.append({"p":PEN+Vector2(24+(i%3)*38,(i/3)*38-10),"v":Vector2.ZERO,"stride":0.0,"face":Vector2.LEFT,"on":true,"nerve":0.0,"coat":14 if i%2 else 12,"rest":0.0})
 		if g.s.deal == "quiet":
 			for p in LOOKOUTS: watchers.append({"home":p,"p":p,"cool":0.0})
-		g.say({"terms":"Walk them home. They follow you. A gallop makes them balk.","report":"Tom rides behind to steady them. Lead them home at a walk.","quiet":"Two lookouts. Stay wide of their lanterns and walk.","pike":"North to the wagon by East Windmill. Walk them."}[g.s.deal],6)
+		g.say({"terms":"Walk them back to the herd. A gallop makes them balk.","report":"Tom rides behind to steady them. Lead them to the herd at a walk.","quiet":"Two lookouts. Stay wide of their lanterns and walk.","pike":"North to the wagon by East Windmill. Walk them."}[g.s.deal],6)
 
 func following():
 	return horses.filter(func(h):return h.on).size()
@@ -92,7 +98,7 @@ func label(g):
 	if g.phase == "signs":
 		if near_sign(g) != "": return "Read"
 		return "Talk" if g.player.distance_to(PEN) < TALK else "Look"
-	return "Bring in" if g.player.distance_to(dest(g.s)) < 170 else "Steady"
+	return "Bring in" if g.player.distance_to(dest(g)) < 170 else "Steady"
 
 func interact(g):
 	if g.phase == "signs":
@@ -104,7 +110,7 @@ func interact(g):
 			g.say(SIGNS[id].text,6)
 		elif g.player.distance_to(PEN) < TALK: g.enter("parley")
 		else: g.say("Nothing here. Look for tracks near a landmark.",2.5)
-	elif g.player.distance_to(dest(g.s)) < 170: settle(g)
+	elif g.player.distance_to(dest(g)) < 170: settle(g)
 	else: g.say("Walk close to a loose horse and wait for her." if following() < 6 else "They are with you. Keep to a walk.",2.5)
 
 func balk(h):
@@ -113,6 +119,7 @@ func balk(h):
 	h.rest = 1.1
 
 func tick(g, dt, speed):
+	g.herd.column.tick(dt)
 	if g.phase != "string": return
 	var ahead = g.player
 	var last = -1
@@ -162,7 +169,7 @@ func tick(g, dt, speed):
 					lost += 1
 			g.cue("low")
 			g.say("“Who’s there?” Two horses shy at the shout.",3)
-	if g.player.distance_to(dest(g.s)) < 150 and gathered(g) == 6: settle(g)
+	if g.player.distance_to(dest(g)) < 150 and gathered(g) == 6: settle(g)
 
 # One commit for the whole ride. Trust, money and suspicion stay separate.
 func settle(g):
@@ -403,7 +410,7 @@ func over(g):
 		var p = g.screen(h.p)
 		if Rect2(20,70,600,230).has_point(p): g.tag(p-Vector2(0,36),"Loose",Color("ff9a68"))
 		else: g.point_to(h.p,Color("ff9a68"))
-	g.point_to(dest(g.s),Color("8fe6a1"))
+	g.point_to(dest(g),Color("8fe6a1"))
 
 func heading(g):
 	if g.phase == "signs": return ["THE EMPTY SADDLES   /   DAY TWO","Signs read  %d   /   Find the horses"%g.s.signs.size()]

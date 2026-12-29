@@ -373,7 +373,7 @@ func menu(g,k):
 			o=[["Brush the dust out   •   Bond +1","brush"]]
 			if s.coin>0:o.append(["Buy an apple for $1   •   Bond +2","apple"])
 			o.append(back)
-			g.card("Juniper","BORROWED MARE   /   STEADY",["She knows your footsteps before you reach the fence.","Each bond adds 10 starting stamina on watch, up to 100."],o)
+			g.card("Juniper","BORROWED MARE   /   STEADY",["She knows your step. She won’t have her left ear touched.","Each bond adds 10 starting stamina on watch, up to 100."],o)
 		"dispute":g.card("An hour late","NELL MERCER",["“I heard you take the credit. Thought you could take the blame.”","She wipes the false hour from the board. The cook saw it too."],[["Keep it quiet. Give her credit in front of the crew.","forgive"],["Bring the cook to Ada and report her.","report"]],10)
 		"roster":g.card("The midnight shift","ADA’S TENT",["Nell says one o’clock. The slate says midnight." if s.nell<0 else "A chalk mark puts you on the midnight shift.","Checking now protects your shift from a last-minute switch."],[["Confirm my watch with Ada","check"],back])
 		"song":g.card("The ferry song","KIT BELL",["“Take the roof, I’ll take the river. Don’t you sink us both.”","Remember the tune. Low, middle, high, low."],[["Sing it back","tune"],back])

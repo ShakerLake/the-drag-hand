@@ -12,7 +12,7 @@ func update(g):
 	if n>found:
 		found=n
 		g.cue("low")
-		g.say("Spotted %d of %d   •   Ease them toward the green herd."%[n,g.herd.lot.size()],3)
+		g.say("Spotted %d of %d   •   Push them to the walking herd."%[n,g.herd.lot.size()],3)
 	if g.phase=="roundup" and not volunteered and g.friend>0 and g.herd.helped<0:
 		for a in g.herd.lot:
 			if a.seen and a.worked and not a.home:
@@ -63,10 +63,14 @@ func draw(g,full):
 			var col=g.GOLD if i<3 and g.phase=="drive" or i in g.rustle.marked(g) else g.TAN
 			g.draw_circle(p,3,col)
 			g.txt(p.x,p.y+15,Land.NAMES[i],11,col,true)
-		g.txt(214,81,"Herd",12,Color("adf3bc"),true)
+		if g.herd.column:
+			var worn=Stock.Column.trail()
+			for i in range(int(g.herd.column.front),int(g.herd.column.last),60):g.draw_circle((base+worn.sample_baked(i)*scale).round(),1,Color("e8c98a"))
+		var tail=base+(g.herd.column.place(Vector2(Stock.Column.LENGTH*.5,0)) if g.herd.column else Vector2(960,364))*scale
+		g.txt(tail.x,tail.y-14,"Herd",12,Color("adf3bc"),true)
 		g.txt(320,291,"Gold star   You     /     Light ground   Explored     /     White   Found stock",12,g.TAN,true)
 		g.button(Rect2(130,300,380,36),"Back to the saddle","resume",1)
-	for p in Stock.MAIN:g.draw_circle((base+p*scale).round(),3 if full else 2,Color("91de93"))
+	for p in g.herd.herd_spots():g.draw_circle((base+p*scale).round(),3 if full else 2,Color("91de93"))
 	for a in g.herd.lot:
 		if a.seen and not a.home:g.draw_circle((base+a.p*scale).round(),4 if full else 2,g.WHITE)
 	g.star((base+g.player*scale).round(),6 if full else 4,g.GOLD)

@@ -46,6 +46,15 @@ Owner Claude • branch claude/m3-audit-fixes • from 5678604 • **source only
 - Saves are unchanged. No new fields.
 - Next owner: Astra, to review and package. Please watch whether the fixed tracks are readable on a phone and how long a first search takes.
 
+## 28 December 2026 • The herd walks
+Owner Claude • branch claude/moving-herd, stacked on claude/m3-audit-fixes • requested by Chuck • **source only, not packaged or live**
+
+- In the opening ride and the roundup the herd is now a column of 24 walking a worn trail toward water, with Tom at point, Kit on flank, your partner at the tail and dust over the drag. Push strays to wherever the herd is now. They fall in and walk with it.
+- The herd waits for nobody but never leaves the map. It halts at the water after about two and a half minutes on the opening ride and four in the roundup, so a slow search can always be finished.
+- The chart shows the herd live and dots the trail ahead. The walking herd does not reveal or collect strays.
+- Night watch keeps its bedded herd. Saves are unchanged.
+- Eleven suites pass. The scripted ride took 62 seconds. Pace is a first guess. Next: Chuck and Astra to feel it on a phone. One number per mode in herd.gd setup() changes it.
+
 ## 28 December 2026 • Milestone 4, first build • The Empty Saddles
 Owner Claude • branch claude/m4-empty-saddles, stacked on claude/m3-audit-fixes • **source only, draft, not packaged or live**
 
@@ -55,3 +64,10 @@ Owner Claude • branch claude/m4-empty-saddles, stacked on claude/m3-audit-fixe
 - **Open:** real phones, controllers, sound, human ride times and balance. Julián and the lookouts reuse the cook's sprite with a tint, and Julián has no portrait.
 - **Saves:** still version 1. M3 saves load and can start day two. An M3 build will reject a save made during day two and may fall back to its backup, so keep a save copy before any rollback.
 - **Next owners:** Chuck to play and choose the story questions in the story PR. Astra to agree or change the evidence rule in ledger.gd before more scenes use it.
+
+## 28 December 2026 • Milestone 4 update
+Owner Claude • claude/m4-empty-saddles, now stacked on claude/moving-herd • **source only, draft**
+
+- The day two herd walks as well. Lead the horses to its tail, wherever that has got to.
+- Chuck approved three story points: Kit cut the fence, Juniper is one of Ruth's mares and Pike is the night rider. This build plants Pike's singing on the first watch and Juniper's left ear in camp. It still does not say who cut the wire.
+- Thirteen suites pass. Phone check still open.
