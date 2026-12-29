@@ -34,10 +34,10 @@ func _initialize():
 		else:
 			for a in h.lot:h.tick(1.0/60,a.p,0)
 		for t in 5500:
-			if h.in_pen()==h.lot.size(): break
+			if h.in_pen()==h.total(): break
 			if h.helped<0:h.call_hand(away)
 			h.tick(0.1,away,0)
-		check(h.in_pen()==h.lot.size(),kind+" all returned with help")
+		check(h.in_pen()==h.total(),kind+" all returned with help")
 		var used=[]
 		for a in h.lot:
 			if not a.home:continue
