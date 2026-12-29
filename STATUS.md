@@ -31,3 +31,11 @@ Record a phone playtest in [BUGS](docs/BUGS.md) and [BACKLOG](docs/BACKLOG.md). 
 ## Update format
 
 Add a dated section for each change. Include owner, branch or PR, source revision, player-visible behavior, tests actually run, outstanding risks and next owner. Mark the change as source only, packaged or live. Only the publisher updates the deployment table after verification.
+
+## 28 December 2026 • M3 audit and fixes
+Owner Claude • branch claude/m3-audit-fixes • from 5678604 • **source only, not packaged or live**
+
+- Call now sends the hand to the steer marked in gold. Tracks are fixed prints that bend toward an area. Restarting a roundup keeps its map. Findings and open design questions are in [the audit](docs/AUDIT_M3.md).
+- Eleven suites pass on Godot 4.7.2, including the new layout suite. Not tested on a phone, in a browser or with a controller.
+- Saves are unchanged. No new fields.
+- Next owner: Astra, to review and package. Please watch whether the fixed tracks are readable on a phone and how long a first search takes.

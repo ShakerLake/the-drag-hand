@@ -35,7 +35,7 @@ func _initialize():
 			for a in h.lot:h.tick(1.0/60,a.p,0)
 		for t in 5500:
 			if h.in_pen()==h.lot.size(): break
-			if h.helped<0:h.call_hand()
+			if h.helped<0:h.call_hand(away)
 			h.tick(0.1,away,0)
 		check(h.in_pen()==h.lot.size(),kind+" all returned with help")
 		var used=[]
@@ -43,5 +43,11 @@ func _initialize():
 			if not a.home:continue
 			check(a.spot in Herd.GRAZING and a.spot not in used,"unique grazing area")
 			used.append(a.spot)
+	var pick=Herd.new()
+	pick.setup("roundup",5)
+	pick.lot[0].seen=true
+	pick.lot[8].seen=true
+	var beside=pick.lot[8].p+Vector2(60,0)
+	check(pick.call_hand(beside) and pick.helped==8,"call the hand to the steer beside you")
 	print("Herd failures: ",failures)
 	quit(1 if failures else 0)

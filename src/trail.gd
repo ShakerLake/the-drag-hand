@@ -4,6 +4,7 @@ const FieldMap=preload("res://src/field_map.gd")
 const Loyalty=preload("res://src/loyalty.gd")
 var chart=FieldMap.new()
 var friend=0
+var range_layout=0
 func ranging():
 	return phase in ["drive","roundup"]
 
@@ -106,6 +107,8 @@ func reset_input():
 	buttons.clear()
 
 func enter(next,write=true):
+	# Restarting a roundup keeps its layout. Riding again rolls a new one.
+	if next=="roundup" and (phase!=next or range_layout==0):range_layout=maxi(1,randi())
 	reset_input()
 	overlay=""
 	phase=next
@@ -119,7 +122,7 @@ func enter(next,write=true):
 		lasting=has_save
 	if cattle():
 		herd=Herd.new()
-		herd.setup(next,s.layout if next!="roundup" else randi())
+		herd.setup(next,s.layout if next!="roundup" else range_layout)
 		partner=2
 		player=Herd.START
 		chart=FieldMap.new()
@@ -339,7 +342,7 @@ func closest():
 	return best
 func interact():
 	if cattle():
-		if herd.call_hand():
+		if herd.call_hand(player):
 			cue("call")
 			say(NAMES[partner-1]+" is bringing up the rear.",2.3)
 		elif herd.helped>=0:say("Your partner is already riding.",1.6)

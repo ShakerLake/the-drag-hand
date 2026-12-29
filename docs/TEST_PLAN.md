@@ -1,5 +1,5 @@
 # Verification
-Run `bash tools/check.sh` from game on Linux with Godot on PATH. It copies runtime inputs to a fresh directory and runs ten suites with disposable data. Require exit 0, zero failures and no script errors. Add new suites explicitly to the runner as they land.
+Run `bash tools/check.sh` from game on Linux with Godot on PATH. It copies runtime inputs to a fresh directory and runs every listed suite with disposable data. Require exit 0, zero failures and no script errors. Add new suites explicitly to the runner as they land.
 
 Before shipping, record build, engine, device, inputs, observations and any failures.
 1. Start Ride out. Return strays to the grazing cattle with and without help. Check Flank and exhaustion.
@@ -13,3 +13,6 @@ Before shipping, record build, engine, device, inputs, observations and any fail
 
 ## M3 · ten suites
 The runner adds search and loyalty. Check the opening ride and twelve-head roundup separately. Verify no distant steer markers or remote rescue. Reload the opening ride and compare starting locations. Check the chart on touch and keyboard. Compare the breakfast branches in [STATUS](../STATUS.md). Confirm a loose cinch affects roundup only. Record phone observations separately from automation.
+
+## M3 fixes • eleven suites
+The runner adds layout. It draws every card and menu and fails on text outside its card. The runner itself now fails on any script error and stops a suite after 180 seconds.

@@ -280,6 +280,8 @@ func action(g,key):
 			restock=1+s.rations
 			g.popup("ford")
 		"north","south","feed":
+			# A second tap can arrive before the next group is drawn.
+			if g.overlay!="ford" or route>4 or key=="feed" and restock<1:return true
 			if key=="feed":
 				restock-=1
 				crossings+=1
