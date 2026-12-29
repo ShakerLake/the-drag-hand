@@ -13,6 +13,7 @@ The riding, the camp and the promise are worth building on. The search is the be
 | A04 | Medium | Restart this scene in the roundup rolled a new map. | Compared layouts before and after. Restart now keeps the layout. Ride again still rolls. |
 | A05 | Low | Two quick taps at the ford could spend a ration you did not have. | Rations reached −1. |
 | A06 | Low | Script .uid files were missing for five game scripts and most tests, so every checkout created different ones. | Now committed. |
+| A07 | Low | The north arrow on the chart showed as a broken box in browsers. The font lacks the character and only desktop can borrow it. | Seen in a web export. The arrow is now drawn, and the layout suite rejects missing characters. |
 
 New suite: tests/layout.gd draws every card and menu across branching saves and fails if text leaves its card or the screen. It found no overflow in M3.
 
@@ -34,4 +35,4 @@ New suite: tests/layout.gd draws every card and menu across branching saves and 
 5. **No automatic checks on GitHub.** Cyclone Squadron runs its tests on every PR. Suggest the same workflow here.
 
 ## Not tested
-Any real phone, browser or controller. Sound. The Windows build. Human search times.
+Any real phone or controller. Sound. The browser was only checked briefly, in desktop Chrome at phone size, on the Milestone 4 branch. The Windows build. Human search times.

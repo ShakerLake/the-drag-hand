@@ -49,7 +49,8 @@ func draw(g,full):
 	if full:
 		g.plate(Rect2(36,10,568,337),g.INK,g.GOLD)
 		g.heading(320,39,"Medina Range",20,g.TAN)
-		g.txt(555,37,"N ↑",13,g.GOLD,true)
+		g.txt(550,37,"N",13,g.GOLD,true)
+		g.arrow(Vector2(566,32),g.GOLD,PI)
 		g.box(Rect2(base,size),Color("724e36"))
 	else:g.plate(Rect2(293,10,136,48))
 	for c in visited:

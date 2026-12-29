@@ -17,6 +17,9 @@ class Probe extends "res://src/trail.gd":
 	func txt(x,y,s,n=13,c=TAN,mid=false,font=FONT):
 		var w=font.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,n).x
 		var left=x-w/2 if mid else x
+		# Desktop borrows missing characters from the system. The web shows a broken box.
+		for i in str(s).length():
+			if not font.has_char(str(s).unicode_at(i)):report.append("missing character %s in: %s"%[str(s)[i],s])
 		if left<bounds.position.x or left+w>bounds.end.x:report.append("%d px over: %s"%[ceili(maxf(bounds.position.x-left,left+w-bounds.end.x)),s])
 		super.txt(x,y,s,n,c,mid,font)
 

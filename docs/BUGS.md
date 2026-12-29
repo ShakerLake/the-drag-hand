@@ -5,4 +5,4 @@ B01 and B02 below were addressed and regression tested. Original reproduction no
 - Mobile toolbar overlap • web adjustment deployed separately. Simulated landscape passed Ride out and Take the reins. Physical iPhone retest pending, including Visit camp and touch controls.
 
 # M3 audit
-A01 to A06 fixed and regression tested on claude/m3-audit-fixes. Reproduction notes are in [AUDIT_M3](AUDIT_M3.md). Phone checks remain open.
+A01 to A07 fixed and regression tested on claude/m3-audit-fixes. Reproduction notes are in [AUDIT_M3](AUDIT_M3.md). Phone checks remain open.

@@ -36,6 +36,6 @@ Add a dated section for each change. Include owner, branch or PR, source revisio
 Owner Claude • branch claude/m3-audit-fixes • from 5678604 • **source only, not packaged or live**
 
 - Call now sends the hand to the steer marked in gold. Tracks are fixed prints that bend toward an area. Restarting a roundup keeps its map. Findings and open design questions are in [the audit](docs/AUDIT_M3.md).
-- Eleven suites pass on Godot 4.7.2, including the new layout suite. Not tested on a phone, in a browser or with a controller.
+- Eleven suites pass on Godot 4.7.2, including the new layout suite. Not tested on a phone or with a controller.
 - Saves are unchanged. No new fields.
 - Next owner: Astra, to review and package. Please watch whether the fixed tracks are readable on a phone and how long a first search takes.
