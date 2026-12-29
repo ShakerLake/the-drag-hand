@@ -32,7 +32,7 @@ New suite: tests/layout.gd draws every card and menu across branching saves and 
 2. **Memory is scattered.** Reactions are inferred from score signs, activity names and, for old saves, the word "biscuit" in a journal line. That will not stretch to witnesses. Use one list of deeds with who saw each one.
 3. **The save stays at version 1 and drops unknown fields.** Forward loading is safe. Going back to an older build erases newer progress, which STATUS already warns about.
 4. **The map bakes in one step.** 198 ms on this desktop class machine, so a phone may freeze for a moment on the first ride. The texture is 3200 × 1920, about 25 MB. Measure on the oldest target phone before enlarging the range.
-5. **No automatic checks on GitHub.** Cyclone Squadron runs its tests on every PR. Suggest the same workflow here.
+5. **Automatic checks arrived during this audit** (PR 3). They use the stricter runner from this branch once it is merged. They only run on pull requests into main, so a stacked pull request is not checked until it is retargeted.
 
 ## Not tested
 Any real phone or controller. Sound. The browser was only checked briefly, in desktop Chrome at phone size, on the Milestone 4 branch. The Windows build. Human search times.

@@ -1,0 +1,86 @@
+name: Test and export
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  game:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      VERSION: 4.7.2
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install official Godot editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          url="https://github.com/godotengine/godot-builds/releases/download/$VERSION-stable"
+          echo "BASE_URL=$url" >> "$GITHUB_ENV"
+          editor="Godot_v$VERSION-stable_linux.x86_64"
+          curl -fsSLO --retry 3 "$url/SHA512-SUMS.txt"
+          curl -fsSLO --retry 3 "$url/$editor.zip"
+          sha512sum --check --ignore-missing SHA512-SUMS.txt
+          unzip -q "$editor.zip"
+          install -m755 "$editor" godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Run regression suites
+        run: bash tools/check.sh
+      - name: Export release builds
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          tpz="Godot_v$VERSION-stable_export_templates.tpz"
+          curl -fsSLO --retry 3 "$BASE_URL/$tpz"
+          grep -F "$tpz" SHA512-SUMS.txt | sha512sum --check -
+          unzip -q "$tpz"
+          mkdir -p "$HOME/.local/share/godot/export_templates"
+          mv templates "$HOME/.local/share/godot/export_templates/$VERSION.stable"
+          cd "$GITHUB_WORKSPACE"
+          out="$RUNNER_TEMP/packages"
+          mkdir -p "$out"/{Web,Windows,Linux}
+          godot --headless --import
+          godot --headless --export-release Web "$out/Web/index.html"
+          godot --headless --export-release Windows "$out/Windows/TheDragHand.exe"
+          godot --headless --export-release Linux "$out/Linux/TheDragHand.x86_64"
+          cd "$out"
+          for f in Web/index.{html,js,wasm,pck} Windows/TheDragHand.{exe,pck} Linux/TheDragHand.x86_64; do
+            test -s "$f" || { echo "Missing or empty $f"; exit 1; }
+          done
+          chmod +x Linux/TheDragHand.x86_64
+          for platform in Web Windows Linux; do
+            cp "$GITHUB_WORKSPACE/LICENSE.txt" "$GITHUB_WORKSPACE"/fonts/*.txt "$platform/"
+          done
+          tar -czf TheDragHand-Linux.tar.gz Linux
+      - uses: actions/upload-artifact@v7
+        if: github.event_name != 'pull_request'
+        with:
+          name: TheDragHand-Web-${{ github.sha }}
+          path: ${{ runner.temp }}/packages/Web
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        if: github.event_name != 'pull_request'
+        with:
+          name: TheDragHand-Windows-${{ github.sha }}
+          path: ${{ runner.temp }}/packages/Windows
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        if: github.event_name != 'pull_request'
+        with:
+          name: TheDragHand-Linux-${{ github.sha }}
+          path: ${{ runner.temp }}/packages/TheDragHand-Linux.tar.gz
+          if-no-files-found: error
+          retention-days: 14
