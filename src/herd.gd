@@ -1,5 +1,7 @@
 extends RefCounted
 ## Deterministic, graphics-independent herd. A steer belongs to exactly one lot.
+const Column = preload("res://src/column.gd")
+# Night camp keeps the herd bedded down here. By day it walks. See column.gd.
 # Locations shared by the simulation, the world renderer and the trail map.
 const CENTER = Vector2(960,364)
 const MAIN = [
@@ -29,6 +31,7 @@ const SEARCH = [
 const MARGIN = Vector2(34,55)
 const STOCK_MARGIN = Vector2(104,125)
 var lot = []
+var column = null
 var helped = -1
 var helper = Vector2(657,253)
 var recovery=9.0
@@ -43,9 +46,11 @@ var assist_used = 0
 
 func setup(kind, layout=1):
 	mode = kind
+	column = Column.new(13.0 if kind == "drive" else 9.0) if kind != "watch" else null
+	if column: helper = column.place(Vector2(Column.LENGTH+70,46))
 	lot.clear()
 	helped = -1
-	helper = Vector2(657,253)
+	if column == null: helper = Vector2(657,253)
 	var spots = []
 	if kind == "watch":
 		spots = [Vector2(619,372),Vector2(710,294)]
@@ -130,7 +135,15 @@ func gait(dt,want):
 static func bound(p,_old):
 	return p.clamp(AREA.position,AREA.end)
 
-static func closest_grazer(p):
+func herd_spots():
+	return column.spots() if column else MAIN
+
+# Where a stray should be pushed right now: the closest animal in the herd.
+func goal(p):
+	return closest_grazer(p)
+
+func closest_grazer(p):
+	if column: return column.nearest(p)
 	var best = MAIN[0]
 	for q in MAIN:
 		if p.distance_squared_to(q) < p.distance_squared_to(best):
@@ -138,6 +151,15 @@ static func closest_grazer(p):
 	return best
 
 func settle(a):
+	if column:
+		var taken = []
+		for other in lot:
+			if other.home: taken.append(other.slot)
+		a.home = true
+		a.slot = column.open_slot(a.p,taken)
+		a.spot = column.place(a.slot)
+		a.v = Vector2.ZERO
+		return
 	var spot = Vector2.ZERO
 	var best = INF
 	for q in GRAZING:
@@ -157,14 +179,16 @@ func settle(a):
 
 func tick(dt,pos,speed):
 	elapsed += dt
-	var dest = Vector2(774,447) if mode!="watch" else Vector2(440,308)
+	if column: column.tick(dt)
+	var dest = column.place(Vector2(Column.LENGTH+70,46)) if column else Vector2(440,308)
 	if helped>=0:
 		var b = lot[helped]
-		dest = b.p - b.p.direction_to(CENTER)*52
+		dest = b.p - b.p.direction_to(goal(b.p))*52
 	helper = helper.move_toward(dest,dt*109)
 	for i in lot.size():
 		var a = lot[i]
 		if a.home:
+			if column: a.spot = column.place(a.slot)
 			var step = a.p.move_toward(a.spot,dt*52)
 			if absf(step.x-a.p.x)>0.1:a.facing=sign(step.x-a.p.x)
 			a.stride += a.p.distance_to(step)
@@ -177,7 +201,8 @@ func tick(dt,pos,speed):
 			a.seen = true
 		var power = clampf((101-dist)/58,0,1)
 		var vec = away.normalized()
-		var aim = a.p.direction_to(CENTER)
+		var neighbor = closest_grazer(a.p)
+		var aim = a.p.direction_to(neighbor)
 		var aid = helped==i and helper.distance_to(a.p)<76
 		if dist < 71 and speed > 1 and aim.dot(vec) > 0.2: a.worked = true
 		if power > 0.08 and speed>1 or aid: a.urge = 1.6
@@ -195,7 +220,6 @@ func tick(dt,pos,speed):
 			if a.alarm>0.65 and not aid:
 				steer = (vec+Vector2(0,0.55 if i%2 else -0.55)).normalized()*144
 		# When they recognize the bunch, let the rider fall back.
-		var neighbor = closest_grazer(a.p)
 		var gap = a.p.distance_to(neighbor)
 		if gap<144 and a.alarm<0.65:
 			var pull = clampf((160-gap)/96,0.24,0.95)

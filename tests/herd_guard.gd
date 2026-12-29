@@ -41,8 +41,31 @@ func _initialize():
 		var used=[]
 		for a in h.lot:
 			if not a.home:continue
-			check(a.spot in Herd.GRAZING and a.spot not in used,"unique grazing area")
-			used.append(a.spot)
+			var berth=a.slot if h.column else a.spot
+			check((h.column!=null or a.spot in Herd.GRAZING) and berth not in used,"unique place in the herd")
+			used.append(berth)
+	# The herd walks on, carries its strays along and halts at the water.
+	var march=Herd.new()
+	march.setup("drive",3)
+	var began=march.herd_spots()
+	march.lot[0].p=began[10]+Vector2(0,40)
+	march.tick(1.0/60,march.lot[0].p,0)
+	march.tick(1.0/60,away,0)
+	check(march.lot[0].home,"stray falls in")
+	var joined_at=march.lot[0].p
+	for t in 60*20:march.tick(1.0/60,away,0)
+	check(began[0].distance_to(march.herd_spots()[0])>200,"herd leaves the rider behind")
+	check(joined_at.distance_to(march.lot[0].p)>180,"returned stray walks with the herd")
+	check(march.closest_grazer(march.lot[0].p).distance_to(march.lot[0].p)<90,"and stays in it")
+	for i in [1,2]:check(not march.lot[i].home and not march.lot[i].seen,"passing herd does not solve the search")
+	for t in 60*240:march.tick(1.0/60,away,0)
+	check(not march.column.walking(),"halts at the water")
+	for q in march.herd_spots():check(Rect2(Vector2.ZERO,Herd.MAP_SIZE).grow(-40).has_point(q),"halts inside the range")
+	check(march.in_pen()==1,"the search is still yours")
+	var bedded=Herd.new()
+	bedded.setup("watch")
+	for t in 200:bedded.tick(1.0/60,away,0)
+	check(bedded.herd_spots()==Herd.MAIN,"night herd stays put")
 	var pick=Herd.new()
 	pick.setup("roundup",5)
 	pick.lot[0].seen=true

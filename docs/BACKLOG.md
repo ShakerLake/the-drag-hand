@@ -10,3 +10,6 @@ No active assignment recorded at M3 handoff. Before starting, add owner, branch,
 
 # M3 fixes • verified in source
 Owner Claude • claude/m3-audit-fixes • herd.gd, field_map.gd, trail.gd (three small hooks), evening.gd (ford guard), check.sh, tests. Acceptance: tests/herd_guard, search, smoke and layout. Phone check pending.
+
+# Walking herd • verified in source
+Owner Claude • claude/moving-herd • column.gd, herd.gd, field_map.gd, range_land.gd, hooks in trail.gd and canvas.gd. Acceptance: tests/herd_guard and smoke, then a phone ride. Ideas next: cattle that drop out of the moving line, and changing the pace from point.
