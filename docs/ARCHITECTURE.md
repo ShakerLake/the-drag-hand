@@ -9,3 +9,8 @@ main.tscn runs trail.gd, which inherits drawing helpers from canvas.gd. Trail di
 
 ## 2B
 sky.gd derives camp time from completed activities. The save stores early or late rain and lamp in the activity ledger. The forecast persists through scene restarts. The hunt restarts at the first print. Trail applies spotting distance and herd response at midnight. Watch rules handle the companion recap.
+
+## M3
+Keep herd.gd SEARCH and range_land.gd NAMES in the same order. The drive uses the first three districts with seeded offsets up to 70 pixels per axis. The roundup rerolls all twelve. Sight is 280 pixels. field_map.gd draws the chart. Watch uses separate smaller bounds.
+
+record.gd defaults missing v1 fields for layout, promise, verdict and cinch. Continue restores a scene and its layout. Live positions and chart exploration reset. loyalty.gd selects roundup volunteers separately from watch_rules.gd. Keep practice and bonus runs isolated from story writes.

@@ -1,4 +1,5 @@
 # The Drag Hand • operating agreement
+Read [STATUS.md](STATUS.md) first. Claude and Codex share one handoff. Update it on each push and distinguish source, packages and deployed builds. Use focused branches and PRs after the initial import.
 Chuck directs the experience and sets priorities. The lead coordinates each development request, integrates changes and reports what can be played. Retain this file and docs in each source release.
 
 ## Start a work session

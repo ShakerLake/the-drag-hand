@@ -1,5 +1,5 @@
 # Verification
-Run `bash tools/check.sh` from game on Linux with Godot on PATH. It copies runtime inputs to a fresh directory and runs tests/smoke.gd with disposable data. Require exit 0, zero failures and no script errors. Add new suites explicitly to the runner as they land.
+Run `bash tools/check.sh` from game on Linux with Godot on PATH. It copies runtime inputs to a fresh directory and runs ten suites with disposable data. Require exit 0, zero failures and no script errors. Add new suites explicitly to the runner as they land.
 
 Before shipping, record build, engine, device, inputs, observations and any failures.
 1. Start Ride out. Return strays to the grazing cattle with and without help. Check Flank and exhaustion.
@@ -9,4 +9,7 @@ Before shipping, record build, engine, device, inputs, observations and any fail
 5. Rotate portrait to landscape in the phone viewer. Check both title options, Fit, Larger, lowest dialogue choices, movement and simultaneous action. Test pause and resume. Repeat on desktop with keyboard and controller.
 6. For schema changes load a prior release fixture and a damaged copy. Never use a live player save for destructive tests.
 
-2B adds sky, day and field to the five existing suites. Run all eight via tools/check.sh. Compare early and late rain with stew, biscuits and lantern on turn four. Reload camp and breakfast. Verify rain changes detection and bolt distance, a flushed rabbit can be found again and lamp duty spends one turn.
+2B adds sky, day and field to the five existing suites. These eight suites remain in the runner. Compare early and late rain with stew, biscuits and lantern on turn four. Reload camp and breakfast. Verify rain changes detection and bolt distance, a flushed rabbit can be found again and lamp duty spends one turn.
+
+## M3 · ten suites
+The runner adds search and loyalty. Check the opening ride and twelve-head roundup separately. Verify no distant steer markers or remote rescue. Reload the opening ride and compare starting locations. Check the chart on touch and keyboard. Compare the breakfast branches in [STATUS](../STATUS.md). Confirm a loose cinch affects roundup only. Record phone observations separately from automation.

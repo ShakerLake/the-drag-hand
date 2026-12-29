@@ -1,4 +1,5 @@
 # The Drag Hand · The Eighth Stray
+See [current work and deployment](STATUS.md), [team agreement](AGENTS.md) and [Claude onboarding](CLAUDE.md). GitHub changes do not automatically deploy.
 
 A single-player Godot 4 slice of the first day on the Bell drive. Milestone 3 includes the 3200 × 1920 Medina Range, a camp, a short hunt, a watch, a possible chase, breakfast, the first promotion and a repeatable 12-head roundup. The rest of the northbound campaign is still in design.
 

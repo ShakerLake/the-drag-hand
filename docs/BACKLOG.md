@@ -1,3 +1,6 @@
+# Shared assignments
+No active assignment recorded at M3 handoff. Before starting, add owner, branch, owned files, acceptance test and current state. Link the PR on completion.
+
 # Milestone 3 playtest
 - Check rotation, safe areas, rain, hunter controls, old saves and the five-option menu on a phone.
 - Time the first find and the final return separately. Note which landmarks need clearer tracks.
