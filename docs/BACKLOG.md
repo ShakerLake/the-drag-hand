@@ -27,4 +27,7 @@ Owner Claude • claude/dropouts • herd.gd, column.gd, field_map.gd, record.gd
 Owner Claude • claude/graphics-pass • range_land.gd, canvas.gd, folk.png, grass.png, oaks.png, frontierart.py, small hooks. Acceptance: tests/scenery and layout, then daylight and night on a phone.
 
 # Living herd • verified in source
-Owner Claude • claude/smooth-sightings • nerves.gd, herd.gd, column.gd, trail.gd, field_map.gd, range_land.gd, tests. Acceptance: tests/herd_guard and scenery, then a phone ride. Idea next: a hard gallop through the line can shake one loose.
+Owner Claude • claude/smooth-sightings • nerves.gd, herd.gd, column.gd, trail.gd, field_map.gd, range_land.gd, tests. Acceptance: tests/herd_guard and scenery, then a phone ride.
+
+# Shaken loose • verified in source
+Owner Claude • claude/shaken-loose • herd.gd, trail.gd hooks, tests. Acceptance: tests/herd_guard and layout, then a phone ride.

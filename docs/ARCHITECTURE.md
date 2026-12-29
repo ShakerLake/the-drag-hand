@@ -30,3 +30,6 @@ A dropout is a lot entry with drop set, moved out of the column so the head coun
 
 ## Nerves
 nerves.gd moves an animal off its place and back again. column.gd keeps one record per walking animal, herd.gd one per bedded animal and one per returned stray. herd.jostle() runs them all from one list of riders. Working hands count as quiet riders. herd.bunch() lists the strays a called hand is working. Do not hide unseen cattle when drawing. Leave out their markers instead.
+
+## Shaken loose
+herd.pound() measures galloping inside the column. shake_loose() moves an animal from the column into lot with loose set. Unlike a dropout it is seen at once and counts in total() and in_pen(), so the ride waits for it. Tune SHAKE and SHAKE_LIMIT in herd.gd.

@@ -39,6 +39,12 @@ var bed_spots = []
 # Who rides with you: 1 Kit, 2 Nell, 3 Tom. The other two hold their places by the herd.
 var partner = 2
 var ruffled = 0.0
+# Roundup only. Half a second of hard riding inside the herd shakes one animal loose.
+const SHAKE = 0.5
+const SHAKE_LIMIT = 4
+var pounding = 0.0
+var shaken = 0
+var shake_rest = 0.0
 # Times when an animal slows and falls out of the walking line.
 var falls = []
 var helped = -1
@@ -73,7 +79,7 @@ func setup(kind, layout=1):
 	for i in spots.size():
 		lot.append({"p":spots[i],"v":Vector2.ZERO,"coat":3 if i==2 else i%3,
 			"facing":1,"alarm":0.0,"urge":0.0,"home":false,"worked":false,
-			"stride":0.0,"seen":kind=="watch","drop":false,"lag":0.0,"beast":Nerves.calm()})
+			"stride":0.0,"seen":kind=="watch","drop":false,"loose":false,"flee":Vector2.ZERO,"lag":0.0,"beast":Nerves.calm()})
 
 	falls.clear()
 	if kind != "watch":
@@ -132,7 +138,35 @@ func fall_out():
 	var coat = column.coats[i]
 	column.remove(i)
 	lot.append({"p":p,"v":Vector2.ZERO,"coat":coat,"facing":1,"alarm":0.0,"urge":0.0,"home":false,
-		"worked":false,"stride":0.0,"seen":false,"drop":true,"lag":4.0,"trail":[],"slot":slot,"beast":Nerves.calm()})
+		"worked":false,"stride":0.0,"seen":false,"drop":true,"loose":false,"flee":Vector2.ZERO,"lag":4.0,"trail":[],"slot":slot,"beast":Nerves.calm()})
+
+# Count time spent galloping among the cattle. Brushing past the edge is forgiven.
+func pound(dt,pos,speed):
+	shake_rest = maxf(0,shake_rest-dt)
+	if mode != "roundup" or column == null: return
+	var close = -1
+	var inside = 0
+	for i in column.points.size():
+		var d = pos.distance_to(column.points[i])
+		if d < 94: inside += 1
+		if close < 0 or d < pos.distance_to(column.points[close]): close = i
+	if speed > Nerves.HOT and inside >= 2: pounding += dt
+	else: pounding = maxf(0,pounding-dt*0.5)
+	if pounding < SHAKE or shake_rest > 0 or shaken >= SHAKE_LIMIT: return
+	pounding = 0.0
+	shake_rest = 12.0
+	shaken += 1
+	shake_loose(close,pos)
+
+# It runs clear of the herd in plain sight. The roundup is not over until it is back.
+func shake_loose(i,pos):
+	var p = column.points[i]
+	var side = column.heading(column.cattle[i].x).orthogonal()
+	var out = (side if (p-pos).dot(side) >= 0 else -side)
+	var coat = column.coats[i]
+	column.remove(i)
+	lot.append({"p":p,"v":out*90,"coat":coat,"facing":1,"alarm":2.4,"urge":2.6,"home":false,
+		"worked":false,"stride":0.0,"seen":true,"drop":false,"loose":true,"flee":out,"lag":0.0,"trail":[],"slot":Vector2.ZERO,"beast":Nerves.calm()})
 
 func qualified():
 	var n = 0
@@ -264,6 +298,7 @@ func tick(dt,pos,speed):
 	elapsed += dt
 	var around = riders(pos,speed)
 	jostle(dt,around)
+	pound(dt,pos,speed)
 	if column and column.walking() and not falls.is_empty() and elapsed >= falls[0]:
 		falls.pop_front()
 		fall_out()
@@ -289,7 +324,7 @@ func tick(dt,pos,speed):
 		var neighbor = closest_grazer(a.p)
 		var aim = a.p.direction_to(neighbor)
 		var aid = i in gang and helper.distance_to(a.p)<150
-		if dist < 71 and speed > 1 and aim.dot(vec) > 0.2: a.worked = true
+		if dist < 71 and speed > 1 and aim.dot(vec) > 0.2 and not (a.loose and a.alarm > 0): a.worked = true
 		if power > 0.08 and speed>1 or aid: a.urge = 1.6
 		else: a.urge = maxf(0,a.urge-dt)
 		if dist<bolt_range and speed>115 and a.alarm<=0:
@@ -304,10 +339,11 @@ func tick(dt,pos,speed):
 			if aid: steer = aim*86
 			if a.alarm>0.65 and not aid:
 				steer = (vec+Vector2(0,0.55 if i%2 else -0.55)).normalized()*144
+				if a.loose and not a.worked: steer = a.flee*150
 		# When they recognize the bunch, let the rider fall back.
 		var gap = a.p.distance_to(neighbor)
 		# A tired one will not rejoin by itself. Someone has to push it.
-		var willing = not a.drop or a.worked or aid
+		var willing = not (a.drop or a.loose) or a.worked or aid
 		if a.lag>0:
 			a.lag -= dt
 			if a.urge==0: steer = a.p.direction_to(neighbor)*5
