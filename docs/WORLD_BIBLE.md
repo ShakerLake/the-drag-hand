@@ -13,3 +13,6 @@ Medina → Fort Griffin → Doan’s Crossing → Canadian River → Camp Supply
 | Ruth and Eli | Return horses and protect the string | Custody and promises |
 
 Give Lieutenant Orr specific orders and motives. Write disputes around individual claims and obligations. Never infer hostility from identity. Verify period geography and Southern Cheyenne history before locking later scenes. Record who witnessed each act and how news travels.
+
+## Story draft 0.3
+[STORY.md](STORY.md) tells the whole game from the first stray to the last gate. Now canon, approved by Chuck on 28 December 2026: Kit cut the Vela fence on Ada’s word, Juniper was taken from Ruth’s family, and Pike is the first night’s rider. Players learn these in chapters 2, 4 and 2. Do not give them away earlier. Items still marked ★ are proposals.

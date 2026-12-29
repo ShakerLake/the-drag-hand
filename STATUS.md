@@ -24,6 +24,9 @@ A merge does not publish the site. The private host has its own loader, mobile s
 - Physical iPhone rotation, bottom toolbar clearance, five-choice menus, simultaneous touch, resume and save retention still need verification. Report device, browser and orientation.
 - The first day, crossing and repeatable roundup are playable. Later ranks, full career routes and the northbound campaign are design goals.
 
+## Story and M4 plan • 28 December 2026
+Owner Claude • branch claude/story-and-m4-plan • **documents only**. Adds the full [story draft](docs/STORY.md), [mechanics ideas and M4 priorities](docs/MECHANICS.md). No code or saves change. Chuck approved the three main story decisions. Next owner: Astra for the evidence rule.
+
 ## Next proposed PR
 
 Record a phone playtest in [BUGS](docs/BUGS.md) and [BACKLOG](docs/BACKLOG.md). Address a reproducible problem in isolation. For M4, first agree on how witnesses and evidence survive a theft, pursuit or negotiated outcome. Preserve the ability to finish without fighting.
